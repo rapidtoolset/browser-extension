@@ -23,7 +23,8 @@ npm run format:check         # verify formatting without modifying files
 ## Project layout
 
 - [src/components/](src/components/) — shared widgets (`ExtensionHeader`, `PopupContainer`, `EmptyState`, `Tabs`, …), modeled on the website's components
-- [src/index.css](src/index.css) — global styles on top of Bootstrap, mostly shared with the website
+- [src/styles/bootstrap/](src/styles/bootstrap/) — Bootstrap compiled from Sass in the website's colors: copies of rapid-tool-set's `src/styles/bootstrap`, except `index.scss`, which picks the parts the popup uses. Copy them again when the website's look changes
+- [src/styles/extension/](src/styles/extension/) — the popup's own styles, mostly following the website's `src/styles/site`
 - [extensions/rapidtoolset/](extensions/rapidtoolset/) — extension-specific code
 
 ## Languages
@@ -51,8 +52,8 @@ Override icon generation inputs by passing `--source`, `--output`, `--sizes`, `-
 
 - [WXT](https://wxt.dev/) — extension framework
 - [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
-- [Bootstrap 5](https://getbootstrap.com/)
-- [Font Awesome](https://fontawesome.com/) and [Material Icons](https://mui.com/material-ui/material-icons/) (`@mui/icons-material`)
+- [Bootstrap 5](https://getbootstrap.com/), compiled with [Sass](https://sass-lang.com/)
+- [Material Icons](https://mui.com/material-ui/material-icons/) (`@mui/icons-material`), the website's only icons
 
 ## License
 

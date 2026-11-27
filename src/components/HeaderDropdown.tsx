@@ -117,7 +117,7 @@ export default function HeaderDropdown({
         aria-expanded={isOpen}
       >
         {triggerContent}
-        <KeyboardArrowDownIcon fontSize="small" style={{ opacity: 0.5 }} />
+        <KeyboardArrowDownIcon style={{ fontSize: "1rem", opacity: 0.5 }} />
       </button>
 
       {isOpen && (

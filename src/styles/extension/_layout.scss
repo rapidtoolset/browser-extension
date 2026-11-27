@@ -1,0 +1,29 @@
+// The popup's scrolling lists and their empty states
+
+// Scrollable list filling the rest of the popup. It reaches into the content's
+// 1rem end (right, or left in right-to-left layouts, where the scrollbar is on
+// the left) and bottom padding so the scrollbar sits at the popup's edge and
+// the cards line up with the search bar above.
+.scroll-area {
+  margin-inline-end: -1rem;
+  margin-bottom: -1rem;
+  padding-inline-end: 1rem;
+  padding-bottom: 1rem;
+  overflow-y: scroll;
+
+  // For browsers whose scrollbars take up layout space (see useScrollable)
+  &.scrollbar-gutter {
+    padding-inline-end: calc(1rem - 8px);
+  }
+}
+
+// EmptyState's icon, one size whatever the icon's own
+.empty-state-icon {
+  display: inline-flex;
+  opacity: 0.5;
+
+  svg {
+    width: 2rem;
+    height: 2rem;
+  }
+}

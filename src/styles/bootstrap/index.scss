@@ -1,0 +1,59 @@
+// The popup's Bootstrap, compiled from its Sass source in the RapidToolSet
+// website's colors and component changes. The other files in this folder are
+// copies of rapid-tool-set's src/styles/bootstrap, so their comments name the
+// website's components; copy them again when the website's look changes. Only
+// comments about the website's own files and build differ, and _maps.scss
+// leaves out the website's container width. This file is the popup's own: it
+// picks the Bootstrap partials the popup uses, where the website's index.scss
+// picks the site's. Right-to-left locales use the same stylesheet:
+// postcss.config.mjs turns its left/right rules into logical ones. The popup's
+// own styles are in ../extension.
+
+@use "sass:map";
+
+@import "config";
+
+// Bootstrap writes a copy of some classes for each breakpoint in
+// $grid-breakpoints (.d-md-flex, .dropdown-menu-lg-end…). The popup is one
+// fixed size, so the partials that do see only the smallest one.
+$site-grid-breakpoints: $grid-breakpoints;
+$site-theme-colors: $theme-colors;
+
+@import "bootstrap/scss/root";
+@import "theme";
+@import "bootstrap/scss/reboot";
+@import "bootstrap/scss/type";
+@import "bootstrap/scss/forms";
+
+// .btn-primary follows the theme (_components.scss); there is no .btn-outline-primary
+$theme-colors: map.remove($site-theme-colors, "primary");
+@import "bootstrap/scss/buttons";
+$theme-colors: $site-theme-colors;
+
+$grid-breakpoints: (
+  xs: 0,
+);
+@import "bootstrap/scss/dropdown";
+$grid-breakpoints: $site-grid-breakpoints;
+
+@import "bootstrap/scss/alert";
+@import "bootstrap/scss/spinners";
+
+// Helpers
+
+// Only .link-secondary (and .link-body-emphasis)
+$theme-colors: map-get-multiple($site-theme-colors, ("secondary"));
+@import "bootstrap/scss/helpers/colored-links";
+$theme-colors: $site-theme-colors;
+
+@import "bootstrap/scss/helpers/visually-hidden";
+@import "bootstrap/scss/helpers/text-truncation";
+
+@import "components";
+
+// Utilities last (_utilities.scss), without per-breakpoint copies
+$grid-breakpoints: (
+  xs: 0,
+);
+@import "bootstrap/scss/utilities/api";
+$grid-breakpoints: $site-grid-breakpoints;

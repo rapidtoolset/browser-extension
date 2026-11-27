@@ -90,8 +90,18 @@
     "description": "Placeholder message in the online tab before searching"
   },
   "emptyNoToolsFound": {
-    "message": "Geen tools gevonden voor je zoekopdracht.",
-    "description": "Message shown when a search returns no matching tools"
+    "message": "Geen tools gevonden voor „$QUERY$”",
+    "description": "Message shown when a search returns no matching tools, with the search query in quotes ($QUERY$)",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "qr code"
+      }
+    }
+  },
+  "suggestTool": {
+    "message": "Tool voorstellen",
+    "description": "Button below the no-results message that opens the website's feedback page to suggest a tool for the search query"
   },
   "emptyBookmarksNone": {
     "message": "Nog geen bladwijzers.",

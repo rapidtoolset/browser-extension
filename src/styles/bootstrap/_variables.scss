@@ -1,0 +1,123 @@
+// The site's values for Bootstrap's variables, read before Bootstrap's own
+// (bootstrap/scss/_variables.scss), whose `!default`s fill in the rest and
+// derive their shades from these. Only Bootstrap's functions exist at this
+// point: values that need its palette ($gray-300…) are in _maps.scss.
+
+// Accent
+//
+// One blue per theme for links, icons, buttons, checks, sliders, focus rings
+// and highlighted tiles (filled ones a shade darker, see Fills below): a 10%
+// tint of Bootstrap's #0d6efd in the light theme,
+// a 35% tint of its dark-theme blue #6ea8fe in the dark one (OKLCH lightness
+// +0.034 and +0.091 over Bootstrap's pair). Text and marks on it are white in
+// the light theme. In the dark one they are a near-black of the same blue
+// (9.5:1): white on the light blue is 2:1, navy blurs into it and pure black
+// looks stamped on. _theme.scss turns these into per-theme custom properties.
+$primary: #257dfd;
+$on-primary: #fff;
+$primary-dark: #a1c6fe;
+$on-primary-dark: #0f1f37;
+
+// Fills: the accent as the background of text or icons in the on-color, like
+// a button, a selected item or a chat bubble. White on the light theme's
+// accent is 3.9:1, under the 4.5:1 WCAG AA asks of text, so light fills take
+// its 10% shade (4.6:1); lines, outlines, checks and thumbs keep the accent.
+// The dark theme's near-black reads on its accent itself.
+$primary-fill: shade-color($primary, 10%);
+$primary-fill-dark: $primary-dark;
+
+@each $fill, $on-fill in ($primary-fill, $on-primary),
+  ($primary-fill-dark, $on-primary-dark)
+{
+  @if contrast-ratio($fill, $on-fill) < 4.5 {
+    @error "Text on the accent fill #{$fill} is under 4.5:1 (#{contrast-ratio($fill, $on-fill)})";
+  }
+}
+
+// Links: the accent is 3.5:1 on the gray panels, its 20% shade reads on all of
+// them (5:1), as Bootstrap's #0a58ca does for #0d6efd. Hover is the 40% shade.
+// Dark-theme links are the accent, with Bootstrap's 20% tint on hover.
+$link-color: shade-color($primary, 20%);
+$link-hover-color: shade-color($primary, 40%);
+$link-color-dark: $primary-dark;
+$primary-text-emphasis-dark: $primary-dark;
+
+// Components read the theme's accent from custom properties (_theme.scss),
+// where Bootstrap would compile the light theme's $primary into them
+$input-focus-border-color: var(--color-focus-border);
+$input-btn-focus-color: var(--bs-focus-ring-color);
+$focus-ring-box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+$form-check-input-checked-bg-color: var(--bs-primary);
+$form-check-input-indeterminate-bg-color: var(--bs-primary);
+$form-range-thumb-bg: var(--bs-primary);
+$form-range-thumb-active-bg: var(--color-range-thumb-active);
+$form-range-thumb-focus-box-shadow:
+  0 0 0 1px var(--bs-body-bg),
+  0 0 0 0.25rem var(--bs-focus-ring-color);
+// Bootstrap's disabled thumb is see-through and would show where the track's
+// fill ends (_components.scss); it takes the fill's solid color instead
+$form-range-thumb-disabled-bg: var(--range-fill-color);
+$list-group-active-color: var(--color-on-primary);
+$list-group-active-bg: var(--color-primary-fill);
+
+// No thin text: intros use .fs-5 (regular weight), and .lead, should it come
+// back, is regular too instead of Bootstrap's 300
+$lead-font-weight: 400;
+
+// Tables: cells in the body color, not Bootstrap's emphasis color (pure black,
+// or white in the dark theme, which the site keeps off text); striped, hovered
+// and active rows follow it. Headers take the title color (_components.scss).
+$table-color: var(--bs-body-color);
+$btn-link-focus-shadow-rgb: var(--bs-primary-rgb);
+
+// Floating labels (InputText, InputDropdown, Code, Text, ColorField…): the
+// title color (.text-dark-emphasis), as they name their field, in every
+// component and state. Bootstrap's 65% of the body color is 4.9:1 in the light
+// theme and 5.9:1 in the dark one; the title color is 8.2:1 and 9.5:1, and
+// still a step under the field's text. Disabled fields keep it too: Bootstrap's
+// gray for them is 3.2:1 on the dark theme's read-only fields. The rest of
+// their text style is in _components.scss.
+$form-floating-label-color: var(--bs-dark-text-emphasis);
+$form-floating-label-disabled-color: $form-floating-label-color;
+
+// Dropdowns (search results, selects, menus, popovers): frosted glass, a
+// translucent gray mixed from the text color over a blur of what's under it
+// (_components.scss), so it holds in both themes and stands apart from the
+// page and the panels. Hovered and highlighted items lay a translucent gray of
+// the text color on top.
+$dropdown-bg: color-mix(
+  in srgb,
+  color-mix(in srgb, var(--bs-body-color) 6%, var(--bs-body-bg)) 72%,
+  transparent
+);
+$dropdown-border-color: color-mix(
+  in srgb,
+  var(--bs-body-color) 16%,
+  transparent
+);
+$dropdown-divider-bg: var(--bs-border-color-translucent);
+$dropdown-link-hover-bg: color-mix(
+  in srgb,
+  var(--bs-body-color) 8%,
+  transparent
+);
+$dropdown-link-active-color: var(--bs-body-color);
+$dropdown-link-active-bg: color-mix(
+  in srgb,
+  var(--bs-body-color) 13%,
+  transparent
+);
+
+// Tooltips: the same glass in the tooltip's inverted colors, so they stand out
+// from the page and from dropdowns. Fully opaque: an opacity under 1 cuts the
+// blur off from the page.
+$tooltip-bg: color-mix(in srgb, var(--bs-emphasis-color) 72%, transparent);
+$tooltip-opacity: 1;
+
+// Keys: a bordered chip in the text color (the border is in _components.scss,
+// the gray per theme in _theme.scss)
+$kbd-padding-y: 0.2rem;
+$kbd-padding-x: 0.4rem;
+$kbd-font-size: 0.875rem;
+$kbd-color: var(--bs-body-color);
+$kbd-bg: var(--kbd-bg);

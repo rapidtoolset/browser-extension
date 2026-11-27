@@ -1,0 +1,48 @@
+// The popup's header, the extension's counterpart of the website's
+// .navbar.app-header (rapid-tool-set's src/styles/site/_header.scss), and the
+// bar above a tool opened in the popup
+
+// Solid. White in the light theme, edged by a hairline: a gray there reads as a
+// dull strip on the white popup. In the dark one, Bootstrap's tertiary
+// background (#2b3035).
+.extension-header {
+  // Keeps the header's shadow above the content scrolling below it
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  height: var(--header-height);
+  background-color: var(--bs-body-bg);
+}
+
+[data-bs-theme="dark"] .extension-header {
+  background-color: var(--bs-tertiary-bg);
+}
+
+// Bootstrap's .shadow is a wide gray blur under the light header; a hairline
+// edge with a faint shadow instead
+[data-bs-theme="light"] .extension-header.shadow {
+  box-shadow:
+    0 1px 0 var(--bs-border-color),
+    0 0.25rem 0.75rem rgba(0, 0, 0, 0.04) !important;
+}
+
+.extension-header-name {
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.header-button {
+  height: var(--header-button-size);
+  line-height: 1;
+}
+
+// Bar above a tool opened in the popup: a neutral gray (the text color over the
+// background), a shade apart from both the header above and the tool below
+.tool-bar {
+  background-color: color-mix(
+    in srgb,
+    var(--bs-emphasis-color) 8%,
+    var(--bs-body-bg)
+  );
+}

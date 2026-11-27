@@ -1,0 +1,13 @@
+// Bootstrap's functions, variables, maps and mixins with the site's values.
+// No CSS: both stylesheets start with it (index.scss here, ../extension/index.scss).
+// The order is Bootstrap's: https://getbootstrap.com/docs/5.3/customize/sass/
+
+@import "bootstrap/scss/functions";
+@import "variables";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+@import "maps";
+@import "bootstrap/scss/maps";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
+@import "utilities";

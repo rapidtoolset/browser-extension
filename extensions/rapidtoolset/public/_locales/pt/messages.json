@@ -90,8 +90,18 @@
     "description": "Placeholder message in the online tab before searching"
   },
   "emptyNoToolsFound": {
-    "message": "Nenhuma ferramenta encontrada para sua pesquisa.",
-    "description": "Message shown when a search returns no matching tools"
+    "message": "Nenhuma ferramenta encontrada para “$QUERY$”",
+    "description": "Message shown when a search returns no matching tools, with the search query in quotes ($QUERY$)",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "qr code"
+      }
+    }
+  },
+  "suggestTool": {
+    "message": "Sugerir uma ferramenta",
+    "description": "Button below the no-results message that opens the website's feedback page to suggest a tool for the search query"
   },
   "emptyBookmarksNone": {
     "message": "Ainda não há favoritos.",

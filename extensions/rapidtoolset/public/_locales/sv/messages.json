@@ -90,8 +90,18 @@
     "description": "Placeholder message in the online tab before searching"
   },
   "emptyNoToolsFound": {
-    "message": "Inga verktyg hittades för din sökning.",
-    "description": "Message shown when a search returns no matching tools"
+    "message": "Inga verktyg hittades för ”$QUERY$”",
+    "description": "Message shown when a search returns no matching tools, with the search query in quotes ($QUERY$)",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "qr code"
+      }
+    }
+  },
+  "suggestTool": {
+    "message": "Föreslå ett verktyg",
+    "description": "Button below the no-results message that opens the website's feedback page to suggest a tool for the search query"
   },
   "emptyBookmarksNone": {
     "message": "Inga bokmärken ännu.",

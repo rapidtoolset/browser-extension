@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import classNames from "classnames";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
+import WarningIcon from "@mui/icons-material/Warning";
 
 interface ErrorAlertProps {
   children: ReactNode;
@@ -17,9 +16,11 @@ export default function ErrorAlert({ children, className }: ErrorAlertProps) {
         className,
       )}
     >
-      <FontAwesomeIcon
-        icon={faTriangleExclamation}
-        className="flex-shrink-0 mt-1"
+      {/* 1.25em, as the website sizes icons in text, centered on the first
+          line (1.5em high) */}
+      <WarningIcon
+        className="flex-shrink-0"
+        style={{ fontSize: "1.25em", marginTop: "0.125em" }}
       />
       <span
         className="min-w-0 text-balance"

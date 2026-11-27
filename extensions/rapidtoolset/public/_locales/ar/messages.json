@@ -90,8 +90,18 @@
     "description": "Placeholder message in the online tab before searching"
   },
   "emptyNoToolsFound": {
-    "message": "لم يتم العثور على أدوات مطابقة لبحثك.",
-    "description": "Message shown when a search returns no matching tools"
+    "message": "لا توجد أدوات تطابق «$QUERY$»",
+    "description": "Message shown when a search returns no matching tools, with the search query in quotes ($QUERY$)",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "qr code"
+      }
+    }
+  },
+  "suggestTool": {
+    "message": "اقترح أداة",
+    "description": "Button below the no-results message that opens the website's feedback page to suggest a tool for the search query"
   },
   "emptyBookmarksNone": {
     "message": "لا توجد إشارات مرجعية بعد.",

@@ -1,0 +1,32 @@
+// Header buttons, as on the website (rapid-tool-set's src/styles/site/_buttons.scss):
+// a tint of the text color, darker on hover
+
+[data-bs-theme="light"] {
+  .btn-highlight {
+    background-color: rgba($body-color, 0.1);
+  }
+
+  .btn-bookmark:hover {
+    background-color: var(--bs-gray-400);
+    transition: background-color var(--transition-duration)
+      var(--transition-timing);
+  }
+}
+
+[data-bs-theme="dark"] {
+  .btn-highlight {
+    background-color: rgba($body-color, 0.6);
+  }
+
+  .btn-bookmark:hover {
+    background-color: var(--bs-gray-700);
+    transition: background-color var(--transition-duration)
+      var(--transition-timing);
+  }
+}
+
+@media (prefers-reduced-motion) {
+  .btn-bookmark:hover {
+    transition: none;
+  }
+}

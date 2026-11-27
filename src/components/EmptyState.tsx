@@ -34,7 +34,13 @@ export default function EmptyState({
           {icon}
         </span>
       )}
-      <p className="mb-0 fw-medium text-balance">{title}</p>
+      {/* In the website's title color. A search query in it can be one long word */}
+      <p
+        className="mb-0 fw-medium text-dark-emphasis text-balance"
+        style={{ overflowWrap: "anywhere" }}
+      >
+        {title}
+      </p>
       {description && (
         <p className="mb-0 small text-body-secondary text-balance">
           {description}

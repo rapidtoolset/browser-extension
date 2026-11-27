@@ -1,0 +1,58 @@
+// Custom properties and popup-wide basics
+
+:root {
+  // Animation
+  --transition-duration: 0.15s;
+  --transition-timing: ease-in-out;
+
+  // Layout
+  --header-height: 60px;
+  --header-button-size: 44px;
+}
+
+// The light theme says it is light, as Bootstrap's dark theme says it is dark:
+// a tool opened in the popup (ToolView's iframe) reads it as its
+// prefers-color-scheme, and follows the popup's theme
+[data-bs-theme="light"] {
+  color-scheme: light;
+  // Read-only fields (.input-readonly, _forms.scss)
+  --disabled-color: #fafafa;
+}
+
+[data-bs-theme="dark"] {
+  --disabled-color: #24282d;
+}
+
+body {
+  overflow: hidden;
+}
+
+// Wraps Japanese lines between phrases rather than inside words (Chrome)
+:root:lang(ja) {
+  word-break: auto-phrase;
+}
+
+// Thin rounded scrollbars in a tint of the text color. Their 8px width is in
+// .scroll-area's padding (_layout.scss).
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(var(--bs-emphasis-color-rgb), 0.05);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(var(--bs-emphasis-color-rgb), 0.25);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+
+  &:hover {
+    background: rgba(var(--bs-emphasis-color-rgb), 0.4);
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+}

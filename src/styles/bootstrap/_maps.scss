@@ -1,0 +1,23 @@
+// Values that use Bootstrap's palette, read after its variables and before it
+// builds its color maps and root custom properties from them
+
+@use "sass:color";
+
+// Panels: halfway between gray-100 (too faint on white) and gray-200, so
+// .bg-body-tertiary and everything else on --bs-tertiary-bg match
+$body-tertiary-bg: color.mix($gray-100, $gray-200);
+// Hints and icons: Bootstrap's 50% is 3:1 on the panels
+$body-tertiary-color: rgba($body-color, 0.6);
+// Inline code: Bootstrap's pink is 4:1 on the panels (the dark theme keeps its own)
+$code-color: $pink-600;
+// Light alerts: Bootstrap's #fcfcfd doesn't show on white or on the panels;
+// this is the step above the panel, as the dark theme's light alerts are
+$light-bg-subtle: $body-secondary-bg;
+$light-border-subtle: $border-color;
+// Headings (.text-dark-emphasis): Bootstrap's dark value is the body text,
+// brighter than the light theme's #495057, which sits just above the gray
+// descriptions. Halfway between gray-300 and gray-500 does the same on dark.
+$dark-text-emphasis-dark: color.mix($gray-300, $gray-500);
+
+// Only the table variants the site uses
+$table-variants: map-get-multiple($table-variants, ("primary", "dark"));

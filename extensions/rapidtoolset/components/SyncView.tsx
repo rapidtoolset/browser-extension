@@ -1,16 +1,16 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faArrowsRotate,
-  faLink,
-  faLinkSlash,
-} from "@fortawesome/free-solid-svg-icons";
 import CloudDoneIcon from "@mui/icons-material/CloudDone";
 import CloudOutlinedIcon from "@mui/icons-material/CloudOutlined";
+import LinkIcon from "@mui/icons-material/Link";
+import LinkOffIcon from "@mui/icons-material/LinkOff";
+import SyncIcon from "@mui/icons-material/Sync";
 import { formatDistanceToNow } from "date-fns";
 import EmptyState from "@/components/EmptyState";
 import ErrorAlert from "@/components/ErrorAlert";
 import { getDateFnsLocale, t } from "../lib/i18n";
 import type { RemoteUser } from "../lib/types";
+
+/** Icons in buttons at 1.25em, as the website sizes icons in text */
+const BUTTON_ICON_STYLE = { fontSize: "1.25em" };
 
 interface Props {
   connected: boolean;
@@ -46,7 +46,7 @@ export default function SyncView(props: Props) {
           onClick={() => onConnect()}
           disabled={connecting}
         >
-          <FontAwesomeIcon icon={faLink} />
+          <LinkIcon style={BUTTON_ICON_STYLE} />
           {connecting ? t("syncConnecting") : t("syncConnectCta")}
         </button>
         {error && <ErrorAlert className="mt-2 w-100">{error}</ErrorAlert>}
@@ -117,7 +117,10 @@ export default function SyncView(props: Props) {
           onClick={() => onSync()}
           disabled={syncing}
         >
-          <FontAwesomeIcon icon={faArrowsRotate} spin={syncing} />
+          <SyncIcon
+            className={syncing ? "icon-spin" : undefined}
+            style={BUTTON_ICON_STYLE}
+          />
           {t("syncNow")}
         </button>
         <button
@@ -125,7 +128,7 @@ export default function SyncView(props: Props) {
           className="btn btn-secondary flex-fill text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
           onClick={() => onDisconnect()}
         >
-          <FontAwesomeIcon icon={faLinkSlash} />
+          <LinkOffIcon style={BUTTON_ICON_STYLE} />
           {t("syncDisconnect")}
         </button>
       </div>

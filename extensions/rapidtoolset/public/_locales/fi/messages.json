@@ -90,8 +90,18 @@
     "description": "Placeholder message in the online tab before searching"
   },
   "emptyNoToolsFound": {
-    "message": "Hakuasi vastaavia työkaluja ei löytynyt.",
-    "description": "Message shown when a search returns no matching tools"
+    "message": "Haulla ”$QUERY$” ei löytynyt työkaluja",
+    "description": "Message shown when a search returns no matching tools, with the search query in quotes ($QUERY$)",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "qr code"
+      }
+    }
+  },
+  "suggestTool": {
+    "message": "Ehdota työkalua",
+    "description": "Button below the no-results message that opens the website's feedback page to suggest a tool for the search query"
   },
   "emptyBookmarksNone": {
     "message": "Ei vielä kirjanmerkkejä.",

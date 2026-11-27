@@ -1,0 +1,98 @@
+// Small helper classes
+
+// As on the website (rapid-tool-set's src/styles/site/_helpers.scss)
+.btn-reset {
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  outline: inherit;
+
+  // The website's drops the outline; keep keyboard focus visible
+  &:focus-visible {
+    box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+  }
+}
+
+.link-reset {
+  text-decoration: none;
+  color: inherit;
+  padding: 0;
+  margin: 0;
+
+  &:hover {
+    opacity: 0.75;
+    transition: opacity var(--transition-duration) var(--transition-timing);
+  }
+}
+
+// Links, as on the website (rapid-tool-set's src/styles/site/_content.scss):
+// underlined in a faint tint of their color, fully on hover. One standing on
+// its own, like ToolCard's "Show more", adds .content-link--standalone.
+.content-link {
+  color: var(--bs-link-color);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--bs-link-color-rgb), 0.4);
+  text-underline-offset: 2px;
+
+  &:hover {
+    color: var(--bs-link-hover-color);
+    text-decoration-color: currentColor;
+  }
+}
+
+.content-link--standalone {
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Arrows pointing to where the text starts (back) turn in right-to-left languages
+[dir="rtl"] .flip-rtl {
+  transform: scaleX(-1);
+}
+
+// An icon turning while something runs (SyncView's sync button)
+.icon-spin {
+  animation: icon-spin 2s linear infinite;
+}
+
+@keyframes icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.min-h-0 {
+  min-height: 0;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+// Evens out the lengths of wrapped lines (ignored by Chrome while line-clamp truncates)
+.text-balance {
+  text-wrap: balance;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion) {
+  .link-reset:hover {
+    transition: none;
+  }
+
+  .icon-spin {
+    animation: none;
+  }
+}

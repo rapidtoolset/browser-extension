@@ -1,0 +1,15 @@
+// The popup's own styles, after Bootstrap's (../bootstrap/index.scss). Most of
+// them follow the RapidToolSet website's (rapid-tool-set's src/styles/site),
+// whose partials these are named after. They use Bootstrap's variables and
+// mixins but write no Bootstrap CSS, and aren't flipped for right-to-left
+// locales: they use logical properties (margin-inline-start…) where the
+// direction matters.
+
+@import "../bootstrap/config";
+
+@import "root";
+@import "header";
+@import "layout";
+@import "forms";
+@import "buttons";
+@import "helpers";

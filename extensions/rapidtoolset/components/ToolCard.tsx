@@ -76,7 +76,7 @@ export default function ToolCard(props: Props) {
           <div className="small mt-1">
             <button
               type="button"
-              className="btn-reset content-link fw-medium"
+              className="btn-reset content-link content-link--standalone fw-medium"
               onClick={() => setExpanded((v) => !v)}
             >
               {expanded ? t("showLess") : t("showMore")}

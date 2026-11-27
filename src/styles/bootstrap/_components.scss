@@ -1,0 +1,209 @@
+// Changes to Bootstrap's components that its variables can't make
+
+// Buttons in the theme's accent fill (_theme.scss). Bootstrap's .btn-primary,
+// with the light theme's shades compiled in, is left out of the build (index.scss).
+.btn-primary {
+  --#{$prefix}btn-color: var(--color-on-primary);
+  --#{$prefix}btn-bg: var(--color-primary-fill);
+  --#{$prefix}btn-border-color: var(--color-primary-fill);
+  --#{$prefix}btn-hover-color: var(--color-on-primary);
+  --#{$prefix}btn-hover-bg: var(--color-primary-hover-bg);
+  --#{$prefix}btn-hover-border-color: var(--color-primary-hover-border);
+  --#{$prefix}btn-focus-shadow-rgb: var(--color-primary-focus-shadow-rgb);
+  --#{$prefix}btn-active-color: var(--color-on-primary);
+  --#{$prefix}btn-active-bg: var(--color-primary-active-bg);
+  --#{$prefix}btn-active-border-color: var(--color-primary-active-border);
+  --#{$prefix}btn-active-shadow: #{$btn-active-box-shadow};
+  --#{$prefix}btn-disabled-color: var(--color-on-primary);
+  --#{$prefix}btn-disabled-bg: var(--color-primary-fill);
+  --#{$prefix}btn-disabled-border-color: var(--color-primary-fill);
+}
+
+// Light theme: Bootstrap's .btn-secondary (#6c757d) is heavy and high-contrast
+// on the white page; a light gray tile in the body text instead
+@include color-mode(light) {
+  .btn-secondary {
+    --#{$prefix}btn-color: var(--#{$prefix}body-color);
+    --#{$prefix}btn-bg: var(--#{$prefix}gray-300);
+    --#{$prefix}btn-border-color: var(--#{$prefix}gray-400);
+    --#{$prefix}btn-hover-color: var(--#{$prefix}body-color);
+    --#{$prefix}btn-hover-bg: var(--#{$prefix}gray-400);
+    --#{$prefix}btn-hover-border-color: var(--#{$prefix}gray-500);
+    --#{$prefix}btn-active-color: var(--#{$prefix}body-color);
+    --#{$prefix}btn-active-bg: var(--#{$prefix}gray-400);
+    --#{$prefix}btn-active-border-color: var(--#{$prefix}gray-500);
+    --#{$prefix}btn-disabled-color: var(--#{$prefix}secondary-color);
+    --#{$prefix}btn-disabled-bg: var(--#{$prefix}gray-300);
+    --#{$prefix}btn-disabled-border-color: var(--#{$prefix}gray-400);
+  }
+}
+
+// BootstrapColor.Transparent has no Bootstrap class, so without these a
+// disabled or pressed button's border takes the text color (the full screen
+// buttons are always disabled on iPhones). A faint tint shows the button's
+// shape; the emphasis color follows the site theme, unlike light-dark(), which
+// follows the OS while :root allows both schemes.
+.btn-transparent {
+  --#{$prefix}btn-bg: rgba(var(--#{$prefix}emphasis-color-rgb), .05);
+  --#{$prefix}btn-hover-bg: rgba(var(--#{$prefix}emphasis-color-rgb), .09);
+  --#{$prefix}btn-active-bg: rgba(var(--#{$prefix}emphasis-color-rgb), .13);
+  --#{$prefix}btn-disabled-bg: var(--#{$prefix}btn-bg);
+  --#{$prefix}btn-active-border-color: transparent;
+  --#{$prefix}btn-disabled-border-color: transparent;
+}
+
+// Text on the accent sits on its fill, in its text color: white on the dark
+// theme's light blue is 2:1, and Bootstrap would pick black for
+// .text-bg-primary, as the light theme's accent is 3.9:1 with white
+.badge.bg-primary {
+  background-color: var(--color-primary-fill) !important;
+  color: var(--color-on-primary);
+}
+
+.text-bg-primary {
+  background-color: var(--color-primary-fill) !important;
+  color: var(--color-on-primary) !important;
+}
+
+// Table headers in the title color, like headings (.text-dark-emphasis); in a
+// .table through its color variable, which its cells read
+th {
+  --#{$prefix}table-color: var(--#{$prefix}dark-text-emphasis);
+  color: var(--#{$prefix}dark-text-emphasis);
+}
+
+// .link-secondary uses --bs-secondary-rgb, which keeps the light theme's gray
+// in the dark one, too dark to read there
+@include color-mode(dark) {
+  .link-secondary {
+    $color: color-mix(
+      in srgb,
+      rgba(var(--#{$prefix}secondary-color-rgb), 0.75) 85%,
+      black 15%
+    );
+    $hover-color: color-mix(
+      in srgb,
+      var(--#{$prefix}secondary-text-emphasis) 85%,
+      black 15%
+    );
+    color: $color !important;
+    text-decoration-color: $color !important;
+
+    &:hover,
+    &:focus {
+      color: $hover-color !important;
+      text-decoration-color: $hover-color !important;
+    }
+  }
+}
+
+// Forms
+
+// Floating labels: one text style in every component, before and after they
+// float. Set here instead of inherited, so the field's surroundings (a smaller
+// or bolder container) can't change it; the color is in _variables.scss.
+.form-floating > label {
+  font-family: var(--#{$prefix}body-font-family);
+  font-size: $input-font-size;
+  font-weight: $font-weight-normal;
+  line-height: $line-height-base;
+  color: $form-floating-label-color;
+}
+
+// Disabled text inputs and floating-label textareas keep the page background
+// (Bootstrap's disabled one is gray), and so does a floating label's background
+.form-floating > textarea.form-control,
+input.form-control:disabled {
+  background-color: var(--#{$prefix}body-bg);
+}
+
+.form-control:disabled ~ label::after {
+  background-color: var(--#{$prefix}body-bg) !important;
+}
+
+// InputText, in an input group, shows an invalid value by its red border
+// alone, without Bootstrap's warning icon
+.input-group .form-control:is(.is-valid, .is-invalid) {
+  padding-right: $input-padding-x;
+  background-image: none;
+}
+
+// Checked boxes and radios in the dark theme: marks in the accent's text color
+// instead of Bootstrap's white. Validated ones keep their own colors.
+@include color-mode(dark) {
+  .form-check-input:checked:not(.is-valid, .is-invalid) {
+    &[type="checkbox"] {
+      --#{$prefix}form-check-bg-image: #{escape-svg(
+        url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='none' stroke='#{$on-primary-dark}' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/></svg>")
+      )};
+    }
+
+    &[type="radio"] {
+      --#{$prefix}form-check-bg-image: #{escape-svg(
+        url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='2' fill='#{$on-primary-dark}'/></svg>")
+      )};
+    }
+  }
+}
+
+// Sliders fill the track up to the thumb, in the thumb's color. --progress is a
+// 0-1 fraction set with rangeProgress (@/utils/range-progress); without it
+// there is no fill. The thumb stays inside the track, so fractions are placed
+// between the centers of its first and last positions. A slider can draw its
+// own track by setting --range-track, using --range-fill and --range-direction.
+.form-range {
+  --range-direction: to right;
+  --range-fill-color: var(--#{$prefix}primary);
+  --range-fill: calc(
+    #{$form-range-thumb-width * 0.5} + (100% - #{$form-range-thumb-width}) *
+      var(--progress)
+  );
+
+  [dir="rtl"] & {
+    --range-direction: to left;
+  }
+
+  // How Bootstrap's see-through disabled thumb looks on the track, made solid,
+  // for the fill and the thumb
+  &:disabled {
+    --range-fill-color: color-mix(
+      in srgb,
+      var(--#{$prefix}body-color) 75%,
+      var(--#{$prefix}secondary-bg)
+    );
+  }
+
+  // One rule per engine: a selector list with an unknown pseudo-element is dropped whole
+  &::-webkit-slider-runnable-track {
+    background-image: var(
+      --range-track,
+      linear-gradient(
+        var(--range-direction),
+        var(--range-fill-color) var(--range-fill),
+        transparent var(--range-fill)
+      )
+    );
+  }
+
+  &::-moz-range-track {
+    background-image: var(
+      --range-track,
+      linear-gradient(
+        var(--range-direction),
+        var(--range-fill-color) var(--range-fill),
+        transparent var(--range-fill)
+      )
+    );
+  }
+}
+
+// Dropdowns and tooltips: frosted glass (colors in _variables.scss)
+.dropdown-menu,
+.tooltip-inner {
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+// Keys: Bootstrap's chip has no border
+kbd {
+  border: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+}

@@ -221,6 +221,15 @@ export function getEmbedUrl(
   return `${RAPIDTOOLSET_BASE_URL}/${locale}/embed/${alias}?padding=${padding}`;
 }
 
+/**
+ * URL of RapidToolSet's feedback page with a suggestion of a tool for `query`
+ * filled in, as the website's search links to it when it finds nothing.
+ */
+export function getSuggestToolUrl(query: string, locale: string): string {
+  const params = new URLSearchParams({ suggest: query });
+  return `${RAPIDTOOLSET_BASE_URL}/${locale}/feedback?${params.toString()}`;
+}
+
 /** Converts a remote bookmark entry (alias + localized name/description) into a local Tool. */
 export function toBookmarkTool(bookmark: RemoteBookmark, locale = "en"): Tool {
   return {

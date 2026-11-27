@@ -1,13 +1,10 @@
 import classNames from "classnames";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faBookmark,
-  faCloud,
-  faGlobe,
-  faMagnifyingGlass,
-  faXmark,
-} from "@fortawesome/free-solid-svg-icons";
+import BookmarkIcon from "@mui/icons-material/Bookmark";
 import BookmarkAddOutlinedIcon from "@mui/icons-material/BookmarkAddOutlined";
+import CloseIcon from "@mui/icons-material/Close";
+import CloudIcon from "@mui/icons-material/Cloud";
+import LanguageIcon from "@mui/icons-material/Language";
+import SearchIcon from "@mui/icons-material/Search";
 import SearchOffIcon from "@mui/icons-material/SearchOff";
 import TravelExploreIcon from "@mui/icons-material/TravelExplore";
 import EmptyState from "@/components/EmptyState";
@@ -19,10 +16,17 @@ import ToolCard from "./ToolCard";
 import ToolView from "./ToolView";
 import SyncView from "./SyncView";
 import { useRapidToolSet } from "../lib/useRapidToolSet";
-import { t } from "../lib/i18n";
+import { getLocale, t } from "../lib/i18n";
+import { getSuggestToolUrl } from "../lib/sync";
 import type { OpenToolsIn, SearchTab } from "../lib/types";
 
 const TABS_ID = "rapidtoolset-tabs";
+
+/** Icons beside the tabs' labels at 1.25em, as the website sizes icons in text */
+const TAB_ICON_STYLE = { fontSize: "1.25em" };
+
+/** The search field's icons at the website's size (its SearchBar) */
+const SEARCH_ICON_STYLE = { fontSize: "1.55em" };
 
 interface Props {
   /** Where a click on a tool opens it */
@@ -99,25 +103,27 @@ export default function RapidToolSetView({ openToolsIn }: Props) {
           {
             key: "online",
             label: t("tabOnline"),
-            icon: <FontAwesomeIcon icon={faGlobe} widthAuto />,
+            icon: <LanguageIcon style={TAB_ICON_STYLE} />,
           },
           {
             key: "bookmarks",
             label: t("tabBookmarks"),
-            icon: <FontAwesomeIcon icon={faBookmark} widthAuto />,
+            icon: <BookmarkIcon style={TAB_ICON_STYLE} />,
           },
           {
             key: "sync",
             label: t("tabSync"),
-            icon: <FontAwesomeIcon icon={faCloud} widthAuto />,
+            icon: <CloudIcon style={TAB_ICON_STYLE} />,
           },
         ]}
       />
 
       {tab !== "sync" && (
         <div className="search-bar rounded p-2 d-flex align-items-center border flex-shrink-0">
-          <div className="ps-2 pe-1">
-            <FontAwesomeIcon icon={faMagnifyingGlass} className="text-muted" />
+          {/* Material icons leave space around their glyph, so the paddings here and on the
+              clear button are smaller than the spinner's */}
+          <div className="ps-1 d-flex">
+            <SearchIcon className="text-muted" style={SEARCH_ICON_STYLE} />
           </div>
           <input
             autoFocus
@@ -143,10 +149,9 @@ export default function RapidToolSetView({ openToolsIn }: Props) {
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label={t("clearSearch")}
-                className="btn btn-link text-muted pe-2 ps-1 py-0 border-0 flex-shrink-0"
-                style={{ lineHeight: 1 }}
+                className="btn btn-link text-muted px-1 py-0 border-0 flex-shrink-0 d-flex"
               >
-                <FontAwesomeIcon icon={faXmark} size="lg" />
+                <CloseIcon style={SEARCH_ICON_STYLE} />
               </button>
             )
           )}
@@ -163,7 +168,7 @@ export default function RapidToolSetView({ openToolsIn }: Props) {
         activeValue={tab}
         ref={onlineRef}
         className={classNames(
-          "scroll-area d-flex flex-column flex-grow-1 min-h-0 gap-2",
+          "scroll-area d-flex flex-column flex-grow-1 min-h-0 gap-3",
           { "scrollbar-gutter": onlinePadding },
         )}
       >
@@ -179,10 +184,20 @@ export default function RapidToolSetView({ openToolsIn }: Props) {
           !searchError &&
           hasSearched &&
           searchResults.length === 0 && (
+            // As on the website, a tool that isn't there can be suggested, on its feedback page
             <EmptyState
               icon={<SearchOffIcon />}
-              title={t("emptyNoToolsFound")}
-            />
+              title={t("emptyNoToolsFound", query.trim())}
+            >
+              <a
+                href={getSuggestToolUrl(query.trim(), getLocale())}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary mt-2"
+              >
+                {t("suggestTool")}
+              </a>
+            </EmptyState>
           )}
 
         {searchResults.map((tool) => (
@@ -202,7 +217,7 @@ export default function RapidToolSetView({ openToolsIn }: Props) {
         activeValue={tab}
         ref={bookmarksRef}
         className={classNames(
-          "scroll-area d-flex flex-column flex-grow-1 min-h-0 gap-2",
+          "scroll-area d-flex flex-column flex-grow-1 min-h-0 gap-3",
           { "scrollbar-gutter": bookmarksPadding },
         )}
       >

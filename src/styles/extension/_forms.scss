@@ -1,0 +1,30 @@
+// Read-only fields and the search field
+
+// The fields inside a read-only group (.input-readonly) on the read-only gray,
+// with a textarea's floating label background too, as on the website
+// (rapid-tool-set's src/styles/site/_forms.scss)
+.input-readonly input,
+.input-readonly textarea,
+.input-readonly textarea ~ label::after {
+  background-color: var(--disabled-color) !important;
+}
+
+// Search field: tinted like the website's homepage search bar, which also sits
+// on the page background, and as high as the header's buttons
+.search-bar {
+  background-color: var(--bs-tertiary-bg);
+  height: var(--header-button-size);
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+
+  .form-control {
+    height: 100%;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  &:focus-within {
+    border-color: var(--color-focus-border) !important;
+    box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color) !important;
+  }
+}
