@@ -15,10 +15,11 @@ import { useScrollable } from "@/lib/useScrollable";
 import ToolCard from "./ToolCard";
 import ToolView from "./ToolView";
 import SyncView from "./SyncView";
-import { useRapidToolSet } from "../lib/useRapidToolSet";
+import type { RapidToolSet } from "../lib/useRapidToolSet";
 import { getLocale, t } from "../lib/i18n";
+import { canOpenSidebar, openSidebar } from "../lib/sidebar";
 import { getSuggestToolUrl } from "../lib/sync";
-import type { OpenToolsIn, SearchTab } from "../lib/types";
+import type { OpenToolsIn, SearchTab, Surface } from "../lib/types";
 
 const TABS_ID = "rapidtoolset-tabs";
 
@@ -29,11 +30,19 @@ const TAB_ICON_STYLE = { fontSize: "1.25em" };
 const SEARCH_ICON_STYLE = { fontSize: "1.55em" };
 
 interface Props {
+  /** Where the view is open: the popup or the sidebar */
+  surface: Surface;
   /** Where a click on a tool opens it */
   openToolsIn: OpenToolsIn;
+  /** The view's state and actions, from useRapidToolSet() */
+  rapidToolSet: RapidToolSet;
 }
 
-export default function RapidToolSetView({ openToolsIn }: Props) {
+export default function RapidToolSetView({
+  surface,
+  openToolsIn,
+  rapidToolSet,
+}: Props) {
   const {
     bookmarks,
     searchResults,
@@ -61,8 +70,8 @@ export default function RapidToolSetView({ openToolsIn }: Props) {
     remoteUser,
     connect,
     disconnect,
-    sync,
-  } = useRapidToolSet();
+    syncNow,
+  } = rapidToolSet;
   const { ref: onlineRef, needsPadding: onlinePadding } =
     useScrollable<HTMLDivElement>();
   const { ref: bookmarksRef, needsPadding: bookmarksPadding } =
@@ -75,8 +84,15 @@ export default function RapidToolSetView({ openToolsIn }: Props) {
         ? loadingBookmarks
         : false;
 
-  // Unless the settings say the popup, the tool cards' links open the website in a new tab
-  const openInPopup = openToolsIn === "popup" ? setOpenTool : undefined;
+  // A click on a tool card opens the tool here (in the popup or the sidebar showing this view), in
+  // the sidebar from the popup (where the browser lets it open the sidebar), or, by its link, on
+  // the website in a new tab
+  const openToolCard =
+    openToolsIn === surface
+      ? setOpenTool
+      : openToolsIn === "sidebar" && surface === "popup" && canOpenSidebar()
+        ? openSidebar
+        : undefined;
 
   if (!restored) return null;
 
@@ -87,7 +103,8 @@ export default function RapidToolSetView({ openToolsIn }: Props) {
         bookmarked={isBookmarked(openTool.url)}
         onToggleBookmark={toggleBookmark}
         onBack={() => setOpenTool(null)}
-        warn={!popupWarningHidden}
+        // The popup closes as soon as it loses focus, and the tool with it; the sidebar stays
+        warn={surface === "popup" && !popupWarningHidden}
         onHideWarning={hidePopupWarning}
       />
     );
@@ -206,7 +223,7 @@ export default function RapidToolSetView({ openToolsIn }: Props) {
             tool={tool}
             bookmarked={isBookmarked(tool.url)}
             onToggleBookmark={toggleBookmark}
-            onOpen={openInPopup}
+            onOpen={openToolCard}
           />
         ))}
       </TabPanel>
@@ -247,7 +264,7 @@ export default function RapidToolSetView({ openToolsIn }: Props) {
               tool={tool}
               bookmarked={isBookmarked(tool.url)}
               onToggleBookmark={toggleBookmark}
-              onOpen={openInPopup}
+              onOpen={openToolCard}
             />
           ))}
       </TabPanel>
@@ -267,7 +284,7 @@ export default function RapidToolSetView({ openToolsIn }: Props) {
           user={remoteUser}
           onConnect={connect}
           onDisconnect={disconnect}
-          onSync={sync}
+          onSync={syncNow}
         />
       </TabPanel>
     </div>

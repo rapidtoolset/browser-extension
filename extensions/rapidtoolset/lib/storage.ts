@@ -1,5 +1,5 @@
 import { browser } from "wxt/browser";
-import type { OpenToolsIn, SearchTab, Tool } from "./types";
+import type { OpenToolsIn, SearchTab, Surface, Tool } from "./types";
 
 // NOTE: these key names intentionally keep the original "tool_hub_*" prefix
 // from before the extension was renamed to "RapidToolSet". Changing them
@@ -7,63 +7,110 @@ import type { OpenToolsIn, SearchTab, Tool } from "./types";
 // persists across extension updates but nothing migrates data between key
 // names automatically.
 const BOOKMARKS_KEY = "tool_hub_bookmarks";
-const TAB_KEY = "tool_hub_tab";
-const QUERY_KEY = "tool_hub_query";
-const OPEN_TOOL_KEY = "tool_hub_open_tool";
-const OPEN_TOOLS_IN_KEY = "tool_hub_open_tools_in";
 const POPUP_WARNING_HIDDEN_KEY = "tool_hub_popup_warning_hidden";
 const AUTH_TOKEN_KEY = "tool_hub_auth_token";
 const LAST_SYNCED_KEY = "tool_hub_last_synced";
 
-/** Load the last selected tab from storage. */
-export async function loadTab(): Promise<SearchTab> {
-  const result = await browser.storage.local.get(TAB_KEY);
-  const val = result[TAB_KEY];
+/**
+ * Keys of the state each surface keeps for itself, so the popup and the
+ * sidebar each come back as they were left: the popup's are the original keys,
+ * the sidebar's (added later) say "sidebar"
+ */
+const SURFACE_KEYS = {
+  popup: {
+    tab: "tool_hub_tab",
+    query: "tool_hub_query",
+    openTool: "tool_hub_open_tool",
+    openToolsIn: "tool_hub_open_tools_in",
+  },
+  sidebar: {
+    tab: "tool_hub_sidebar_tab",
+    query: "tool_hub_sidebar_query",
+    openTool: "tool_hub_sidebar_open_tool",
+    openToolsIn: "tool_hub_sidebar_open_tools_in",
+  },
+} as const satisfies Record<Surface, Record<string, string>>;
+
+/**
+ * Where a click on a tool opens it until changed in the settings: the website
+ * in a new tab from the popup, which closes (and loses the tool) as soon as it
+ * loses focus, and the sidebar itself from the sidebar, which stays open
+ */
+export const DEFAULT_OPEN_TOOLS_IN = {
+  popup: "tab",
+  sidebar: "sidebar",
+} as const satisfies Record<Surface, OpenToolsIn>;
+
+/** Load the surface's last selected tab from storage. */
+export async function loadTab(surface: Surface): Promise<SearchTab> {
+  const key = SURFACE_KEYS[surface].tab;
+  const val = (await browser.storage.local.get(key))[key];
   return val === "online" || val === "bookmarks" || val === "sync"
     ? val
     : "online";
 }
 
-/** Persist the selected tab. */
-export async function saveTab(tab: SearchTab): Promise<void> {
-  await browser.storage.local.set({ [TAB_KEY]: tab });
+/** Persist the surface's selected tab. */
+export async function saveTab(surface: Surface, tab: SearchTab): Promise<void> {
+  await browser.storage.local.set({ [SURFACE_KEYS[surface].tab]: tab });
 }
 
-/** Load the last search query from storage. */
-export async function loadQuery(): Promise<string> {
-  const result = await browser.storage.local.get(QUERY_KEY);
-  return typeof result[QUERY_KEY] === "string" ? result[QUERY_KEY] : "";
+/** Load the surface's last search query from storage. */
+export async function loadQuery(surface: Surface): Promise<string> {
+  const key = SURFACE_KEYS[surface].query;
+  const val = (await browser.storage.local.get(key))[key];
+  return typeof val === "string" ? val : "";
 }
 
-/** Persist the search query. */
-export async function saveQuery(query: string): Promise<void> {
-  await browser.storage.local.set({ [QUERY_KEY]: query });
+/** Persist the surface's search query. */
+export async function saveQuery(
+  surface: Surface,
+  query: string,
+): Promise<void> {
+  await browser.storage.local.set({ [SURFACE_KEYS[surface].query]: query });
 }
 
-/** Load the tool left open in the popup, if any. */
-export async function loadOpenTool(): Promise<Tool | null> {
-  const result = await browser.storage.local.get(OPEN_TOOL_KEY);
-  return (result[OPEN_TOOL_KEY] as Tool | undefined) ?? null;
+/** Load the tool left open in the surface, if any. */
+export async function loadOpenTool(surface: Surface): Promise<Tool | null> {
+  const key = SURFACE_KEYS[surface].openTool;
+  return (
+    ((await browser.storage.local.get(key))[key] as Tool | undefined) ?? null
+  );
 }
 
-/** Persist the tool open in the popup, or forget it (null) once it's closed. */
-export async function saveOpenTool(tool: Tool | null): Promise<void> {
+/** Persist the tool open in the surface, or forget it (null) once it's closed. */
+export async function saveOpenTool(
+  surface: Surface,
+  tool: Tool | null,
+): Promise<void> {
+  const key = SURFACE_KEYS[surface].openTool;
   if (tool) {
-    await browser.storage.local.set({ [OPEN_TOOL_KEY]: tool });
+    await browser.storage.local.set({ [key]: tool });
   } else {
-    await browser.storage.local.remove(OPEN_TOOL_KEY);
+    await browser.storage.local.remove(key);
   }
 }
 
-/** Load where a click on a tool opens it (a new tab unless changed in the settings). */
-export async function loadOpenToolsIn(): Promise<OpenToolsIn> {
-  const result = await browser.storage.local.get(OPEN_TOOLS_IN_KEY);
-  return result[OPEN_TOOLS_IN_KEY] === "popup" ? "popup" : "tab";
+/** Load where a click on a tool in the surface opens it (DEFAULT_OPEN_TOOLS_IN unless changed in its settings). */
+export async function loadOpenToolsIn(surface: Surface): Promise<OpenToolsIn> {
+  const key = SURFACE_KEYS[surface].openToolsIn;
+  const val = (await browser.storage.local.get(key))[key];
+  // The popup offers all three places, the sidebar a new tab or itself
+  const choices: readonly OpenToolsIn[] =
+    surface === "popup" ? ["tab", "popup", "sidebar"] : ["tab", "sidebar"];
+  return (
+    choices.find((choice) => choice === val) ?? DEFAULT_OPEN_TOOLS_IN[surface]
+  );
 }
 
-/** Persist where a click on a tool opens it. */
-export async function saveOpenToolsIn(value: OpenToolsIn): Promise<void> {
-  await browser.storage.local.set({ [OPEN_TOOLS_IN_KEY]: value });
+/** Persist where a click on a tool in the surface opens it. */
+export async function saveOpenToolsIn(
+  surface: Surface,
+  value: OpenToolsIn,
+): Promise<void> {
+  await browser.storage.local.set({
+    [SURFACE_KEYS[surface].openToolsIn]: value,
+  });
 }
 
 /** Whether the warning above tools opened in the popup was turned off ("Don't show again"). */

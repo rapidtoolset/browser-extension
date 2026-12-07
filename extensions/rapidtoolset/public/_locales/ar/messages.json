@@ -49,6 +49,10 @@
     "message": "في النافذة المنبثقة",
     "description": "Settings menu option: a click on a tool opens it inside the extension popup"
   },
+  "openToolsInSidebar": {
+    "message": "في الشريط الجانبي",
+    "description": "Settings menu option: a click on a tool opens it in the browser's sidebar (Chrome's side panel), beside the page, where it stays open"
+  },
   "tabOnline": {
     "message": "عبر الإنترنت",
     "description": "Label for the online search tab"
@@ -138,6 +142,10 @@
   "openInNewTab": {
     "message": "فتح في علامة تبويب جديدة",
     "description": "Accessible label for the button that opens the tool on the website in a new browser tab"
+  },
+  "openInSidebar": {
+    "message": "فتح في الشريط الجانبي",
+    "description": "Accessible label and tooltip of the popup header's button opening the extension in the browser's sidebar (Chrome's side panel), which takes along the tool open in the popup"
   },
   "popupCloseWarning": {
     "message": "بسبب قيود الإضافات، تختفي البيانات التي تُدخلها عند إغلاق النافذة المنبثقة. للاحتفاظ ببياناتك، $LINK$.",

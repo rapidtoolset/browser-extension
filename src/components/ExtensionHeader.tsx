@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { browser } from "wxt/browser";
 import BrandIcon from "@/components/BrandIcon";
 import SettingsMenu, {
@@ -14,9 +15,14 @@ interface ExtensionHeaderProps {
   developer?: string;
   /** The extension's own settings, shown in the settings menu after the theme */
   settings?: SettingsMenuProps["children"];
+  /** Header buttons before the settings menu */
+  actions?: ReactNode;
 }
 
-/** Popup header, styled like the website's navbar: brand on the left, controls on the right. */
+/**
+ * Header of the popup or sidebar, styled like the website's navbar: brand on
+ * the left, controls on the right.
+ */
 export default function ExtensionHeader(props: ExtensionHeaderProps) {
   const manifest = browser.runtime.getManifest();
   const name = props.name ?? manifest.name ?? "Extension";
@@ -59,7 +65,9 @@ export default function ExtensionHeader(props: ExtensionHeaderProps) {
         </div>
       </div>
 
-      <div className="ms-auto">
+      {/* As far apart as the website's header buttons */}
+      <div className="ms-auto d-flex align-items-center gap-3">
+        {props.actions}
         <SettingsMenu>{props.settings}</SettingsMenu>
       </div>
     </header>

@@ -15,7 +15,10 @@ interface Props {
   tool: Tool;
   bookmarked: boolean;
   onToggleBookmark: (tool: Tool) => void;
-  /** Opens the tool inside the popup. Without it, the tool's link opens the website in a new tab */
+  /**
+   * Opens the tool inside the extension (the popup or the sidebar). Without it,
+   * the tool's link opens the website in a new tab
+   */
   onOpen?: (tool: Tool) => void;
 }
 
@@ -43,8 +46,9 @@ export default function ToolCard(props: Props) {
       <div className="min-w-0 flex-grow-1">
         {/* Balancing applies to the block around the (inline) link */}
         <div className="text-balance">
-          {/* With onOpen, a click opens the tool in the popup. The link stays a real one, so a middle
-              click or a click with a modifier key still does what it does on links (a new tab or window) */}
+          {/* With onOpen, a click opens the tool in the extension. The link stays a real one, so a
+              middle click or a click with a modifier key still does what it does on links (a new tab
+              or window) */}
           <a
             href={tool.url}
             target="_blank"

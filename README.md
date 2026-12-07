@@ -20,16 +20,24 @@ npm run format               # write Prettier formatting changes
 npm run format:check         # verify formatting without modifying files
 ```
 
+## Popup and sidebar
+
+The extension shows the same view in two places: the toolbar popup and the browser's sidebar (Chrome's side panel, Firefox's sidebar). The popup's header button opens the sidebar in its window.
+
+- Each keeps its own tab, search, open tool and "Open tools" setting. The popup opens tools in a new tab, in the popup or in the sidebar; the sidebar opens them in a new tab or in itself
+- A tool open in the popup moves along when the header button opens the sidebar, which stays open while you browse
+- Bookmarks, the linked account and the theme are shared, and a change reaches the other open pages right away
+
 ## Project layout
 
-- [src/components/](src/components/) — shared widgets (`ExtensionHeader`, `PopupContainer`, `EmptyState`, `Tabs`, …), modeled on the website's components
-- [src/styles/bootstrap/](src/styles/bootstrap/) — Bootstrap compiled from Sass in the website's colors: copies of rapid-tool-set's `src/styles/bootstrap`, except `index.scss`, which picks the parts the popup uses. Copy them again when the website's look changes
-- [src/styles/extension/](src/styles/extension/) — the popup's own styles, mostly following the website's `src/styles/site`
-- [extensions/rapidtoolset/](extensions/rapidtoolset/) — extension-specific code
+- [src/components/](src/components/) — shared widgets (`ExtensionHeader`, `PopupContainer`, `SidebarContainer`, `EmptyState`, `Tabs`, …), modeled on the website's components
+- [src/styles/bootstrap/](src/styles/bootstrap/) — Bootstrap compiled from Sass in the website's colors: copies of rapid-tool-set's `src/styles/bootstrap`, except `index.scss`, which picks the parts the extension uses. Copy them again when the website's look changes
+- [src/styles/extension/](src/styles/extension/) — the extension's own styles, mostly following the website's `src/styles/site`
+- [extensions/rapidtoolset/](extensions/rapidtoolset/) — extension-specific code; the popup and the sidebar (`entrypoints/popup`, `entrypoints/sidepanel`) render the same `components/App`
 
 ## Languages
 
-The popup follows the browser's language, in any of the website's 16 languages (English otherwise; Arabic switches it to a right-to-left layout). Its strings are in [extensions/rapidtoolset/public/\_locales/](extensions/rapidtoolset/public/_locales/), with English as the source, and the supported locales are listed in [extensions/rapidtoolset/lib/locales.ts](extensions/rapidtoolset/lib/locales.ts).
+The popup and the sidebar follow the browser's language, in any of the website's 16 languages (English otherwise; Arabic switches them to a right-to-left layout). Their strings are in [extensions/rapidtoolset/public/\_locales/](extensions/rapidtoolset/public/_locales/), with English as the source, and the supported locales are listed in [extensions/rapidtoolset/lib/locales.ts](extensions/rapidtoolset/lib/locales.ts).
 
 To run the dev browser in another language, pass its locale code:
 

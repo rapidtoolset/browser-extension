@@ -1,14 +1,16 @@
-import { useCallback, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 
 export type ThemePreference = "light" | "dark" | "system";
 
 const STORAGE_KEY = "app-theme";
 
+function isThemePreference(value: unknown): value is ThemePreference {
+  return value === "light" || value === "dark" || value === "system";
+}
+
 function getInitialPreference(): ThemePreference {
   const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored === "light" || stored === "dark" || stored === "system")
-    return stored;
-  return "system";
+  return isThemePreference(stored) ? stored : "system";
 }
 
 function resolveTheme(preference: ThemePreference): "light" | "dark" {
@@ -39,6 +41,18 @@ export function useTheme() {
       return () => mq.removeEventListener("change", apply);
     }
   }, [preference]);
+
+  // A theme chosen on another of the extension's open pages (the popup, or a sidebar staying open
+  // beside it), which share this storage
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY && isThemePreference(event.newValue)) {
+        setPreferenceState(event.newValue);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   const setTheme = useCallback((next: ThemePreference) => {
     setPreferenceState(next);

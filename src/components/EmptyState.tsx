@@ -14,7 +14,7 @@ interface EmptyStateProps {
   className?: string;
 }
 
-/** Message panel for empty lists, in the website's tinted panel style. */
+/** Message for empty lists, straight on the page background (no panel). */
 export default function EmptyState({
   icon,
   title,
@@ -25,7 +25,7 @@ export default function EmptyState({
   return (
     <div
       className={classNames(
-        "bg-body-tertiary rounded d-flex flex-column align-items-center gap-2 p-4 text-center",
+        "d-flex flex-column align-items-center gap-2 p-4 text-center",
         className,
       )}
     >

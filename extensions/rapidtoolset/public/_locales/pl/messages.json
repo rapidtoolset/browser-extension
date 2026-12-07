@@ -49,6 +49,10 @@
     "message": "W wyskakującym okienku",
     "description": "Settings menu option: a click on a tool opens it inside the extension popup"
   },
+  "openToolsInSidebar": {
+    "message": "W panelu bocznym",
+    "description": "Settings menu option: a click on a tool opens it in the browser's sidebar (Chrome's side panel), beside the page, where it stays open"
+  },
   "tabOnline": {
     "message": "Online",
     "description": "Label for the online search tab"
@@ -138,6 +142,10 @@
   "openInNewTab": {
     "message": "Otwórz w nowej karcie",
     "description": "Accessible label for the button that opens the tool on the website in a new browser tab"
+  },
+  "openInSidebar": {
+    "message": "Otwórz w panelu bocznym",
+    "description": "Accessible label and tooltip of the popup header's button opening the extension in the browser's sidebar (Chrome's side panel), which takes along the tool open in the popup"
   },
   "popupCloseWarning": {
     "message": "Z powodu ograniczeń rozszerzeń wpisane dane znikają po zamknięciu okienka. Aby zachować dane, $LINK$.",

@@ -26,7 +26,7 @@ const EMBED_ALLOW = [
   "screen-wake-lock",
 ].join("; ");
 
-/** The popup's own padding (Bootstrap's p-3), for the embed page to put around the tool */
+/** The view's own padding (Bootstrap's p-3), for the embed page to put around the tool */
 const EMBED_PADDING = 16;
 
 interface Props {
@@ -41,10 +41,10 @@ interface Props {
 }
 
 /**
- * A tool opened inside the popup: a bar with its name and actions above the
- * tool's embed page. The embed follows the popup's theme: the iframe inherits
- * the popup's `color-scheme`, which browsers report to the page inside it as
- * its `prefers-color-scheme`.
+ * A tool opened inside the popup or the sidebar: a bar with its name and
+ * actions above the tool's embed page. The embed follows the extension's
+ * theme: the iframe inherits the page's `color-scheme`, which browsers report
+ * to the page inside it as its `prefers-color-scheme`.
  */
 export default function ToolView(props: Props) {
   const { tool, bookmarked, onToggleBookmark, onBack, warn, onHideWarning } =

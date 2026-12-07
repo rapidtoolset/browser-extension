@@ -49,6 +49,10 @@
     "message": "ポップアップ",
     "description": "Settings menu option: a click on a tool opens it inside the extension popup"
   },
+  "openToolsInSidebar": {
+    "message": "サイドバー",
+    "description": "Settings menu option: a click on a tool opens it in the browser's sidebar (Chrome's side panel), beside the page, where it stays open"
+  },
   "tabOnline": {
     "message": "オンライン",
     "description": "Label for the online search tab"
@@ -138,6 +142,10 @@
   "openInNewTab": {
     "message": "新しいタブで開く",
     "description": "Accessible label for the button that opens the tool on the website in a new browser tab"
+  },
+  "openInSidebar": {
+    "message": "サイドバーで開く",
+    "description": "Accessible label and tooltip of the popup header's button opening the extension in the browser's sidebar (Chrome's side panel), which takes along the tool open in the popup"
   },
   "popupCloseWarning": {
     "message": "拡張機能の制限により、入力したデータはポップアップを閉じると消えます。データを残したい場合は、$LINK$。",

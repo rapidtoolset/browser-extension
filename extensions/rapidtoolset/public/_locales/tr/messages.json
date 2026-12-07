@@ -49,6 +49,10 @@
     "message": "Açılır pencerede",
     "description": "Settings menu option: a click on a tool opens it inside the extension popup"
   },
+  "openToolsInSidebar": {
+    "message": "Kenar çubuğunda",
+    "description": "Settings menu option: a click on a tool opens it in the browser's sidebar (Chrome's side panel), beside the page, where it stays open"
+  },
   "tabOnline": {
     "message": "Çevrimiçi",
     "description": "Label for the online search tab"
@@ -138,6 +142,10 @@
   "openInNewTab": {
     "message": "Yeni sekmede aç",
     "description": "Accessible label for the button that opens the tool on the website in a new browser tab"
+  },
+  "openInSidebar": {
+    "message": "Kenar çubuğunda aç",
+    "description": "Accessible label and tooltip of the popup header's button opening the extension in the browser's sidebar (Chrome's side panel), which takes along the tool open in the popup"
   },
   "popupCloseWarning": {
     "message": "Uzantı kısıtlamaları nedeniyle girdiğiniz veriler açılır pencere kapandığında kaybolur. Verilerinizi saklamak için $LINK$.",

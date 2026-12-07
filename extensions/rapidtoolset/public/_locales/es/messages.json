@@ -49,6 +49,10 @@
     "message": "En la ventana emergente",
     "description": "Settings menu option: a click on a tool opens it inside the extension popup"
   },
+  "openToolsInSidebar": {
+    "message": "En la barra lateral",
+    "description": "Settings menu option: a click on a tool opens it in the browser's sidebar (Chrome's side panel), beside the page, where it stays open"
+  },
   "tabOnline": {
     "message": "En línea",
     "description": "Label for the online search tab"
@@ -138,6 +142,10 @@
   "openInNewTab": {
     "message": "Abrir en una pestaña nueva",
     "description": "Accessible label for the button that opens the tool on the website in a new browser tab"
+  },
+  "openInSidebar": {
+    "message": "Abrir en la barra lateral",
+    "description": "Accessible label and tooltip of the popup header's button opening the extension in the browser's sidebar (Chrome's side panel), which takes along the tool open in the popup"
   },
   "popupCloseWarning": {
     "message": "Debido a las limitaciones de las extensiones, los datos que introduces desaparecen al cerrarse la ventana emergente. Para conservar tus datos, $LINK$.",

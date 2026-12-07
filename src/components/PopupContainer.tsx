@@ -22,7 +22,8 @@ interface PopupContainerProps {
  * Pass `fixedHeight` for layouts where children manage their own scrolling.
  * It adds no padding, so a full-width header (ExtensionHeader) can sit at the
  * top; children pad their own content.
- * Sidepanels should **not** use this component — they fill the viewport.
+ * Sidebars (side panels) should **not** use this component — they fill the
+ * viewport (SidebarContainer).
  */
 export default function PopupContainer({
   children,
