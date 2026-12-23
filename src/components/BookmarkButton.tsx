@@ -1,7 +1,6 @@
 import classNames from "classnames";
-import BookmarkIcon from "@mui/icons-material/Bookmark";
-import BookmarkBorderOutlinedIcon from "@mui/icons-material/BookmarkBorderOutlined";
-import { t } from "../lib/i18n";
+import { t } from "@/lib/i18n";
+import { BookmarkBorderOutlinedIcon, BookmarkIcon } from "./icons";
 
 interface Props {
   bookmarked: boolean;
@@ -22,6 +21,8 @@ export default function BookmarkButton({
   const Icon =
     outlined && !bookmarked ? BookmarkBorderOutlinedIcon : BookmarkIcon;
 
+  const label = bookmarked ? t("removeBookmark") : t("addBookmark");
+
   return (
     <button
       type="button"
@@ -30,10 +31,11 @@ export default function BookmarkButton({
         { "text-body-tertiary": !bookmarked },
       )}
       style={bookmarked ? { color: "var(--bs-primary)" } : undefined}
-      aria-label={bookmarked ? t("removeBookmark") : t("addBookmark")}
+      aria-label={label}
+      title={label}
       onClick={onToggle}
     >
-      <Icon sx={{ fontSize: 24 }} />
+      <Icon />
     </button>
   );
 }

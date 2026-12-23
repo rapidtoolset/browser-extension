@@ -11,10 +11,17 @@
   padding-bottom: 1rem;
   overflow-y: scroll;
 
-  // For browsers whose scrollbars take up layout space (see useScrollable)
+  // For browsers whose scrollbars take up layout space (Chrome, see MainView)
   &.scrollbar-gutter {
     padding-inline-end: calc(1rem - 8px);
   }
+}
+
+// Tools by their names alone: two in a row in the popup, one in a narrow sidebar
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
 }
 
 // EmptyState's icon, one size whatever the icon's own

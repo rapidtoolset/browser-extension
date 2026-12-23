@@ -1,11 +1,8 @@
 // Read-only fields and the search field
 
 // The fields inside a read-only group (.input-readonly) on the read-only gray,
-// with a textarea's floating label background too, as on the website
-// (rapid-tool-set's src/styles/site/_forms.scss)
-.input-readonly input,
-.input-readonly textarea,
-.input-readonly textarea ~ label::after {
+// as on the website (rapid-tool-set's src/styles/site/_forms.scss)
+.input-readonly input {
   background-color: var(--disabled-color) !important;
 }
 

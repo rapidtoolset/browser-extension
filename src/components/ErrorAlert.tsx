@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import classNames from "classnames";
-import WarningIcon from "@mui/icons-material/Warning";
+import { WarningIcon } from "./icons";
 
 interface ErrorAlertProps {
   children: ReactNode;
@@ -11,6 +11,7 @@ interface ErrorAlertProps {
 export default function ErrorAlert({ children, className }: ErrorAlertProps) {
   return (
     <div
+      role="alert"
       className={classNames(
         "alert alert-danger d-flex align-items-start gap-2 m-0 px-3 py-2 border-0 small text-start",
         className,

@@ -1,22 +1,25 @@
-import { browser } from "wxt/browser";
+import { type Browser, browser } from "wxt/browser";
+import { withBookmark, withoutRepeats } from "./tool-lists";
 import type { OpenToolsIn, SearchTab, Surface, Tool } from "./types";
-
-// NOTE: these key names intentionally keep the original "tool_hub_*" prefix
-// from before the extension was renamed to "RapidToolSet". Changing them
-// would orphan existing users' bookmarks/settings, since browser.storage.local
-// persists across extension updates but nothing migrates data between key
-// names automatically.
-const BOOKMARKS_KEY = "tool_hub_bookmarks";
-const POPUP_WARNING_HIDDEN_KEY = "tool_hub_popup_warning_hidden";
-const AUTH_TOKEN_KEY = "tool_hub_auth_token";
-const LAST_SYNCED_KEY = "tool_hub_last_synced";
+import { getToolUrl } from "./website";
 
 /**
- * Keys of the state each surface keeps for itself, so the popup and the
- * sidebar each come back as they were left: the popup's are the original keys,
- * the sidebar's (added later) say "sidebar"
+ * Everything the extension keeps in `browser.storage.local`, which survives
+ * updates.
+ *
+ * Never rename a key, or change what's stored under it: users updating would
+ * lose it, and users going back to an earlier version couldn't read it. The
+ * "tool_hub_" prefix dates from before the rename to RapidToolSet (Tool Hub,
+ * 1.x). The sidebar came later, so its keys say "sidebar" and the popup's are
+ * the original ones.
  */
-const SURFACE_KEYS = {
+const KEYS = {
+  bookmarks: "tool_hub_bookmarks",
+  authToken: "tool_hub_auth_token",
+  accountBookmarks: "tool_hub_account_bookmarks",
+  lastSynced: "tool_hub_last_synced",
+  recentTools: "tool_hub_recent_tools",
+  popupWarningHidden: "tool_hub_popup_warning_hidden",
   popup: {
     tab: "tool_hub_tab",
     query: "tool_hub_query",
@@ -29,160 +32,181 @@ const SURFACE_KEYS = {
     openTool: "tool_hub_sidebar_open_tool",
     openToolsIn: "tool_hub_sidebar_open_tools_in",
   },
-} as const satisfies Record<Surface, Record<string, string>>;
+} as const;
 
-/**
- * Where a click on a tool opens it until changed in the settings: the website
- * in a new tab from the popup, which closes (and loses the tool) as soon as it
- * loses focus, and the sidebar itself from the sidebar, which stays open
- */
+/** Where a click on a tool opens it until changed in the surface's settings */
 export const DEFAULT_OPEN_TOOLS_IN = {
+  // The popup closes, losing the tool, as soon as it loses focus
   popup: "tab",
+  // The sidebar stays open
   sidebar: "sidebar",
 } as const satisfies Record<Surface, OpenToolsIn>;
 
-/** Load the surface's last selected tab from storage. */
-export async function loadTab(surface: Surface): Promise<SearchTab> {
-  const key = SURFACE_KEYS[surface].tab;
-  const val = (await browser.storage.local.get(key))[key];
-  return val === "online" || val === "bookmarks" || val === "sync"
-    ? val
-    : "online";
+/** The places a surface offers: the popup all three, the sidebar a new tab or itself */
+export const OPEN_TOOLS_IN_CHOICES = {
+  popup: ["tab", "popup", "sidebar"],
+  sidebar: ["tab", "sidebar"],
+} as const satisfies Record<Surface, readonly OpenToolsIn[]>;
+
+/**
+ * One stored value. `parse` turns what is stored (`undefined` for nothing)
+ * into it, so values from any earlier version, or none, read as valid.
+ */
+function storedValue<T>(key: string, parse: (stored: unknown) => T) {
+  return {
+    async get(): Promise<T> {
+      return parse((await browser.storage.local.get(key))[key]);
+    },
+    /** Stores `value`, or removes the key for `null` */
+    async set(value: T | null): Promise<void> {
+      if (value === null) await browser.storage.local.remove(key);
+      else await browser.storage.local.set({ [key]: value });
+    },
+    /** Calls `listener` whenever a page of the extension stores a value, until the returned function is called */
+    watch(listener: (value: T) => void): () => void {
+      const onChanged = (
+        changes: Record<string, Browser.storage.StorageChange>,
+        area: string,
+      ) => {
+        const change = changes[key];
+        if (area === "local" && change) listener(parse(change.newValue));
+      };
+      browser.storage.onChanged.addListener(onChanged);
+      return () => browser.storage.onChanged.removeListener(onChanged);
+    },
+  };
 }
 
-/** Persist the surface's selected tab. */
-export async function saveTab(surface: Surface, tab: SearchTab): Promise<void> {
-  await browser.storage.local.set({ [SURFACE_KEYS[surface].tab]: tab });
+function oneOf<T>(choices: readonly T[], fallback: T) {
+  return (stored: unknown): T =>
+    choices.find((choice) => choice === stored) ?? fallback;
 }
 
-/** Load the surface's last search query from storage. */
-export async function loadQuery(surface: Surface): Promise<string> {
-  const key = SURFACE_KEYS[surface].query;
-  const val = (await browser.storage.local.get(key))[key];
-  return typeof val === "string" ? val : "";
-}
-
-/** Persist the surface's search query. */
-export async function saveQuery(
-  surface: Surface,
-  query: string,
-): Promise<void> {
-  await browser.storage.local.set({ [SURFACE_KEYS[surface].query]: query });
-}
-
-/** Load the tool left open in the surface, if any. */
-export async function loadOpenTool(surface: Surface): Promise<Tool | null> {
-  const key = SURFACE_KEYS[surface].openTool;
-  return (
-    ((await browser.storage.local.get(key))[key] as Tool | undefined) ?? null
-  );
-}
-
-/** Persist the tool open in the surface, or forget it (null) once it's closed. */
-export async function saveOpenTool(
-  surface: Surface,
-  tool: Tool | null,
-): Promise<void> {
-  const key = SURFACE_KEYS[surface].openTool;
-  if (tool) {
-    await browser.storage.local.set({ [key]: tool });
-  } else {
-    await browser.storage.local.remove(key);
+/**
+ * A tool's alias from its URL, e.g. "qr-code-generator" from
+ * https://rapidtoolset.com/en/tool/qr-code-generator.
+ */
+function aliasFromUrl(url: string): string | undefined {
+  try {
+    return new URL(url).pathname.split("/").filter(Boolean).at(-1);
+  } catch {
+    return undefined;
   }
 }
 
-/** Load where a click on a tool in the surface opens it (DEFAULT_OPEN_TOOLS_IN unless changed in its settings). */
-export async function loadOpenToolsIn(surface: Surface): Promise<OpenToolsIn> {
-  const key = SURFACE_KEYS[surface].openToolsIn;
-  const val = (await browser.storage.local.get(key))[key];
-  // The popup offers all three places, the sidebar a new tab or itself
-  const choices: readonly OpenToolsIn[] =
-    surface === "popup" ? ["tab", "popup", "sidebar"] : ["tab", "sidebar"];
-  return (
-    choices.find((choice) => choice === val) ?? DEFAULT_OPEN_TOOLS_IN[surface]
+/**
+ * A stored tool, or null for anything else. Ones bookmarked before 2.0 have no
+ * alias: it's in their URL. The URL is made again, as the stored one is in the
+ * language the browser had then.
+ */
+function parseTool(stored: unknown): Tool | null {
+  if (typeof stored !== "object" || stored === null) return null;
+  const { alias, url, name, description } = stored as Partial<Tool>;
+  const toolAlias = alias || (url && aliasFromUrl(url));
+  if (!toolAlias) return null;
+  return {
+    alias: toolAlias,
+    name: name || toolAlias,
+    description: description ?? "",
+    url: getToolUrl(toolAlias),
+  };
+}
+
+/** Stored tools. Up to 2.0.8, one could be there twice, in two languages */
+function parseTools(stored: unknown): Tool[] {
+  if (!Array.isArray(stored)) return [];
+  return withoutRepeats(
+    stored.map(parseTool).filter((tool): tool is Tool => tool !== null),
   );
 }
 
-/** Persist where a click on a tool in the surface opens it. */
-export async function saveOpenToolsIn(
-  surface: Surface,
-  value: OpenToolsIn,
-): Promise<void> {
-  await browser.storage.local.set({
-    [SURFACE_KEYS[surface].openToolsIn]: value,
-  });
+/**
+ * Bookmarks kept on this device: all of them while no account is linked, and
+ * then the ones that haven't moved to the account yet
+ */
+export const storedBookmarks = storedValue(KEYS.bookmarks, parseTools);
+
+/**
+ * The linked account's bookmarks as last synced, to show at once and offline.
+ * Not under `bookmarks`, whose tools are added to the account. Null before the
+ * first sync, as after updating from 2.0.8, which didn't keep them
+ */
+export const storedAccountBookmarks = storedValue(
+  KEYS.accountBookmarks,
+  (stored) => (stored === undefined ? null : parseTools(stored)),
+);
+
+/** The linked RapidToolSet account's token */
+export const storedAuthToken = storedValue(KEYS.authToken, (stored) =>
+  typeof stored === "string" ? stored : null,
+);
+
+/** When the bookmarks last synced with the account (ms) */
+export const storedLastSynced = storedValue(KEYS.lastSynced, (stored) =>
+  typeof stored === "number" ? stored : null,
+);
+
+/** The tools last opened in the popup or the sidebar, latest first. They stay on this device */
+export const storedRecentTools = storedValue(KEYS.recentTools, parseTools);
+
+/** "Don't show again" on the warning above tools opened in the popup */
+export const storedPopupWarningHidden = storedValue(
+  KEYS.popupWarningHidden,
+  (stored) => stored === true,
+);
+
+function surfaceStorage(surface: Surface) {
+  const keys = KEYS[surface];
+  return {
+    tab: storedValue(
+      keys.tab,
+      oneOf<SearchTab>(["online", "bookmarks", "sync"], "online"),
+    ),
+    query: storedValue(keys.query, (stored) =>
+      typeof stored === "string" ? stored : "",
+    ),
+    /** The tool left open in the surface */
+    openTool: storedValue(keys.openTool, (stored) =>
+      stored ? parseTool(stored as Tool) : null,
+    ),
+    openToolsIn: storedValue(
+      keys.openToolsIn,
+      oneOf<OpenToolsIn>(
+        OPEN_TOOLS_IN_CHOICES[surface],
+        DEFAULT_OPEN_TOOLS_IN[surface],
+      ),
+    ),
+  };
 }
 
-/** Whether the warning above tools opened in the popup was turned off ("Don't show again"). */
-export async function loadPopupWarningHidden(): Promise<boolean> {
-  const result = await browser.storage.local.get(POPUP_WARNING_HIDDEN_KEY);
-  return result[POPUP_WARNING_HIDDEN_KEY] === true;
+/** What each surface keeps for itself, to come back as it was left */
+export const storedSurface = {
+  popup: surfaceStorage("popup"),
+  sidebar: surfaceStorage("sidebar"),
+};
+
+/** Bookmarks the tool on this device, or removes its bookmark. */
+export async function changeLocalBookmark(
+  tool: Tool,
+  bookmarked: boolean,
+): Promise<Tool[]> {
+  const updated = withBookmark(await storedBookmarks.get(), tool, bookmarked);
+  await storedBookmarks.set(updated);
+  return updated;
 }
 
-/** Turn off the warning above tools opened in the popup for good. */
-export async function savePopupWarningHidden(): Promise<void> {
-  await browser.storage.local.set({ [POPUP_WARNING_HIDDEN_KEY]: true });
+/** Links the account of `token`. */
+export async function linkAccount(token: string): Promise<void> {
+  // Another account's, if any were left
+  await storedAccountBookmarks.set(null);
+  await storedAuthToken.set(token);
 }
 
-/** Load all bookmarked tools from storage. */
-export async function loadBookmarks(): Promise<Tool[]> {
-  const result = await browser.storage.local.get(BOOKMARKS_KEY);
-  return (result[BOOKMARKS_KEY] as Tool[] | undefined) ?? [];
-}
-
-/** Persist the full bookmarks list. */
-async function saveBookmarks(bookmarks: Tool[]): Promise<void> {
-  await browser.storage.local.set({ [BOOKMARKS_KEY]: bookmarks });
-}
-
-/** Add a tool to bookmarks. No-op if already bookmarked (matched by url). */
-export async function addBookmark(tool: Tool): Promise<Tool[]> {
-  const bookmarks = await loadBookmarks();
-  if (bookmarks.some((b) => b.url === tool.url)) return bookmarks;
-  bookmarks.push(tool);
-  await saveBookmarks(bookmarks);
-  return bookmarks;
-}
-
-/** Remove a tool from bookmarks by url. */
-export async function removeBookmark(url: string): Promise<Tool[]> {
-  const bookmarks = (await loadBookmarks()).filter((b) => b.url !== url);
-  await saveBookmarks(bookmarks);
-  return bookmarks;
-}
-
-/** Clear all locally-stored bookmarks (used once bookmarks are synced to a remote account). */
-export async function clearBookmarks(): Promise<void> {
-  await browser.storage.local.remove(BOOKMARKS_KEY);
-}
-
-/** Load the stored RapidToolSet bearer token, if connected. */
-export async function loadAuthToken(): Promise<string | null> {
-  const result = await browser.storage.local.get(AUTH_TOKEN_KEY);
-  return typeof result[AUTH_TOKEN_KEY] === "string"
-    ? result[AUTH_TOKEN_KEY]
-    : null;
-}
-
-/** Persist the RapidToolSet bearer token. */
-export async function saveAuthToken(token: string): Promise<void> {
-  await browser.storage.local.set({ [AUTH_TOKEN_KEY]: token });
-}
-
-/** Remove the stored RapidToolSet bearer token (disconnects sync). */
-export async function clearAuthToken(): Promise<void> {
-  await browser.storage.local.remove(AUTH_TOKEN_KEY);
-}
-
-/** Load the timestamp (ms) of the last successful sync. */
-export async function loadLastSyncedAt(): Promise<number | null> {
-  const result = await browser.storage.local.get(LAST_SYNCED_KEY);
-  return typeof result[LAST_SYNCED_KEY] === "number"
-    ? result[LAST_SYNCED_KEY]
-    : null;
-}
-
-/** Persist the timestamp (ms) of the last successful sync. */
-export async function saveLastSyncedAt(timestamp: number): Promise<void> {
-  await browser.storage.local.set({ [LAST_SYNCED_KEY]: timestamp });
+/** Forgets the linked account and what was kept of it. This device's own bookmarks stay. */
+export async function forgetAccount(): Promise<void> {
+  await Promise.all([
+    storedAuthToken.set(null),
+    storedAccountBookmarks.set(null),
+    storedLastSynced.set(null),
+  ]);
 }

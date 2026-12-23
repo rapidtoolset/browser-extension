@@ -1,30 +1,33 @@
 import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
-import { saveAuthToken } from "../lib/storage";
-import { AUTHORIZE_MESSAGE, authorizeRapidToolSet } from "../lib/sync";
+import { authorize } from "@/lib/auth";
+import { setUpContextMenu } from "@/lib/context-menu";
+import { isMessage } from "@/lib/messages";
+import { linkAccount } from "@/lib/storage";
 
 /**
- * Runs the RapidToolSet OAuth flow on behalf of the popup (see `requestAuthorization()` in
- * lib/sync.ts for why the popup can't run it directly). Persists the token itself so it's
- * not lost if the popup is torn down mid-flow.
+ * Links an account for the popup or a sidebar (see requestAuthorization() for
+ * why they can't themselves), storing the token here so it isn't lost if the
+ * popup closes on the way. And runs the context menu.
  */
 export default defineBackground(() => {
-  browser.runtime.onMessage.addListener((message: unknown) => {
-    if (
-      !message ||
-      typeof message !== "object" ||
-      (message as { type?: unknown }).type !== AUTHORIZE_MESSAGE
-    ) {
-      return;
-    }
+  setUpContextMenu();
 
-    return authorizeRapidToolSet()
-      .then(async (token) => {
-        await saveAuthToken(token);
-        return { token };
-      })
-      .catch((err: unknown) => ({
-        error: err instanceof Error ? err.message : String(err),
-      }));
-  });
+  browser.runtime.onMessage.addListener(
+    (message: unknown, _sender, sendResponse) => {
+      if (!isMessage(message, "rapidtoolset:authorize")) return;
+
+      void authorize()
+        .then(async (token) => {
+          await linkAccount(token);
+          return { token };
+        })
+        .catch((err: unknown) => ({
+          error: err instanceof Error ? err.message : String(err),
+        }))
+        .then(sendResponse);
+      // Waits for sendResponse(). Returning the promise instead only works from Chrome 148 on
+      return true;
+    },
+  );
 });

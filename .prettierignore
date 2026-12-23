@@ -1,8 +1,3 @@
-.output
-.wxt
-node_modules
-firefox
-
-# Copies of rapid-tool-set's src/styles/bootstrap, kept as the website formats them
+# Copies of the website's src/styles/bootstrap (rapid-tool-set), trimmed, kept as the website formats them
 src/styles/bootstrap/_*.scss
 src/styles/bootstrap/postcss.config.mjs

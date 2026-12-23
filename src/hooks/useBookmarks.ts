@@ -1,420 +1,303 @@
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { browser } from "wxt/browser";
-import { getLocale, t } from "./i18n";
-import {
-  BOOKMARKS_CHANGED_MESSAGE,
-  SHOW_TOOL_MESSAGE,
-  isMessage,
-  sendToOtherPages,
-  type ShowToolMessage,
-} from "./messages";
-import { getWindowId } from "./sidebar";
-import type { RemoteUser, SearchTab, Surface, Tool } from "./types";
-import {
-  addBookmark,
-  clearAuthToken,
-  clearBookmarks,
-  loadAuthToken,
-  loadBookmarks,
-  loadLastSyncedAt,
-  loadOpenTool,
-  loadPopupWarningHidden,
-  loadQuery,
-  loadTab,
-  removeBookmark,
-  saveAuthToken,
-  saveLastSyncedAt,
-  saveOpenTool,
-  savePopupWarningHidden,
-  saveQuery,
-  saveTab,
-} from "./storage";
 import {
   AuthRevokedError,
-  deleteRemoteBookmark,
-  extractAlias,
-  fetchRemoteBookmarks,
-  fetchRemoteUser,
-  requestAuthorization,
-  searchTools,
-  toBookmarkTool,
-  upsertRemoteBookmarks,
-} from "./sync";
+  addBookmarks,
+  deleteBookmark,
+  fetchBookmarks,
+  fetchUser,
+  revokeToken,
+} from "@/lib/api";
+import { requestAccountDataConsent, requestAuthorization } from "@/lib/auth";
+import { t } from "@/lib/i18n";
+import { isMessage, notifyOtherPages } from "@/lib/messages";
+import {
+  changeLocalBookmark,
+  forgetAccount,
+  storedAccountBookmarks,
+  storedAuthToken,
+  storedBookmarks,
+  storedLastSynced,
+} from "@/lib/storage";
+import {
+  includesTool,
+  restoreBookmark,
+  withBookmark,
+  withoutRepeats,
+} from "@/lib/tool-lists";
+import type { RemoteUser, Tool } from "@/lib/types";
 
-const DEBOUNCE_MS = 400;
+/** Tells the extension's other open pages to load the bookmarks and the account again. */
+function announceChange() {
+  void notifyOtherPages({ type: "rapidtoolset:bookmarks-changed" });
+}
 
-/**
- * Pushes any locally-stored bookmarks to the server, then clears them from local storage.
- * Older locally-stored bookmarks don't have an alias field, so it's extracted from the
- * tool URL instead.
- */
-async function migrateLocalBookmarksToRemote(token: string): Promise<void> {
-  const local = await loadBookmarks();
+/** Moves the bookmarks kept on this device, if any, to the account. */
+async function moveLocalBookmarksToAccount(token: string): Promise<void> {
+  const local = await storedBookmarks.get();
   if (local.length === 0) return;
-
-  const localAliases = local.map((b) => b.alias || extractAlias(b.url));
-  await upsertRemoteBookmarks(token, localAliases);
-  await clearBookmarks();
+  await addBookmarks(
+    token,
+    local.map((bookmark) => bookmark.alias),
+  );
+  await storedBookmarks.set(null);
 }
 
-/** Tells the extension's other open pages to load the bookmarks and account again. */
-function announceBookmarksChanged() {
-  void sendToOtherPages({ type: BOOKMARKS_CHANGED_MESSAGE });
+/** A change of the account's bookmarks made here */
+interface Change {
+  tool: Tool;
+  bookmarked: boolean;
+  /** Whether the account has it */
+  saved: boolean;
 }
 
 /**
- * State of the extension's view in `surface` (the popup or the sidebar): its
- * own tab, search and open tool, and the bookmarks and account it shares with
- * the other surface.
+ * The bookmarks, kept on this device until a RapidToolSet account is linked
+ * and in the account after that, and the account. All open pages show the
+ * same: each announces its changes to the others.
  */
-export function useRapidToolSet(surface: Surface) {
+export function useBookmarks() {
   const [bookmarks, setBookmarks] = useState<Tool[]>([]);
-  const [searchResults, setSearchResults] = useState<Tool[]>([]);
-  const [query, _setQuery] = useState("");
-  const [tab, _setTab] = useState<SearchTab>("online");
-
-  const setQuery = useCallback(
-    (q: string) => {
-      _setQuery(q);
-      saveQuery(surface, q);
-    },
-    [surface],
-  );
-
-  const setTab = useCallback(
-    (t: SearchTab) => {
-      _setTab(t);
-      saveTab(surface, t);
-    },
-    [surface],
-  );
-
-  // The tool shown inside the popup or the sidebar instead of the tabs, kept for the next time
-  // it opens
-  const [openTool, _setOpenTool] = useState<Tool | null>(null);
-
-  const setOpenTool = useCallback(
-    (tool: Tool | null) => {
-      _setOpenTool(tool);
-      saveOpenTool(surface, tool);
-    },
-    [surface],
-  );
-
-  // "Don't show again" on the warning above a tool open in the popup
-  const [popupWarningHidden, setPopupWarningHidden] = useState(false);
-
-  const hidePopupWarning = useCallback(() => {
-    setPopupWarningHidden(true);
-    savePopupWarningHidden();
-  }, []);
-
-  // Whether the tab, query and tool the popup or sidebar was left with are back, so the view
-  // isn't drawn without them first (the tabs would flash before a tool left open replaces them,
-  // and the warning above a tool would push it down once it turned up)
-  const [restored, setRestored] = useState(false);
-  const [isSearching, setIsSearching] = useState(false);
-  const [searchError, setSearchError] = useState<string | null>(null);
-  const [loadingBookmarks, setLoadingBookmarks] = useState(true);
-  const [hasSearched, setHasSearched] = useState(false);
-
-  const [authToken, setAuthToken] = useState<string | null>(null);
+  // The bookmarks without the changes the account hasn't accepted yet, which go back to these if
+  // it refuses them
+  const savedBookmarks = useRef<Tool[]>([]);
+  // The changes, by alias, that the account hasn't accepted yet, or that the bookmarks being
+  // loaded may have been read before
+  const changes = useRef(new Map<string, Change>());
+  // The account's changes are sent one after another, so the last one made is the one it keeps
+  const sending = useRef<Promise<unknown>>(Promise.resolve());
+  // Counts the times the bookmarks were loaded or the account disconnected: only the last counts
+  const latestSync = useRef(0);
+  const [loading, setLoading] = useState(true);
+  const [token, setToken] = useState<string | null>(null);
+  const [user, setUser] = useState<RemoteUser | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  // Why linking an account, loading its bookmarks, and changing one of them last failed
+  const [connectError, setConnectError] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [changeError, setChangeError] = useState<string | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
-  const [remoteUser, setRemoteUser] = useState<RemoteUser | null>(null);
 
-  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const abortController = useRef<AbortController | null>(null);
+  /** Shows `saved` with the changes still on their way to the account. */
+  function showSavedBookmarks(saved: Tool[]) {
+    savedBookmarks.current = saved;
+    setBookmarks(
+      [...changes.current.values()]
+        .filter((change) => !change.saved)
+        .reduce(
+          (list, { tool, bookmarked }) => withBookmark(list, tool, bookmarked),
+          saved,
+        ),
+    );
+  }
 
-  useEffect(() => {
-    Promise.all([
-      loadTab(surface),
-      loadQuery(surface),
-      loadOpenTool(surface),
-      loadPopupWarningHidden(),
-    ]).then(([savedTab, savedQuery, savedTool, warningHidden]) => {
-      _setTab(savedTab);
-      _setQuery(savedQuery);
-      _setOpenTool(savedTool);
-      setPopupWarningHidden(warningHidden);
-      setRestored(true);
-    });
-    loadLastSyncedAt().then(setLastSyncedAt);
+  /** Shows no account, and this device's bookmarks. */
+  async function showDisconnected() {
+    latestSync.current++;
+    changes.current.clear();
+    setSyncing(false);
+    setToken(null);
+    setUser(null);
+    setLastSyncedAt(null);
+    showSavedBookmarks(await storedBookmarks.get());
+  }
 
-    loadAuthToken().then(async (token) => {
-      setAuthToken(token);
-      if (token) {
-        await sync(token, { fallbackOnError: true });
-        setLoadingBookmarks(false);
-      } else {
-        const local = await loadBookmarks();
-        setBookmarks(local);
-        setLoadingBookmarks(false);
-      }
-    });
-  }, [surface]);
-
-  // Another of the extension's pages changed the bookmarks or the account: the sidebar stays open
-  // while the popup comes and goes, and each window can have a sidebar
-  const reload = useEffectEvent(async () => {
-    const token = await loadAuthToken();
-    setAuthToken(token);
-    if (token) {
-      await sync(token, { fallbackOnError: true });
-    } else {
-      setRemoteUser(null);
-      setLastSyncedAt(null);
-      setSyncError(null);
-      setBookmarks(await loadBookmarks());
+  /** A failed request's error, to show. A refused token, which the request forgot, disconnects. */
+  async function handleError(err: unknown): Promise<string> {
+    const message = err instanceof Error ? err.message : t("syncErrorUnknown");
+    if (err instanceof AuthRevokedError) {
+      await showDisconnected();
+      setSyncError(message);
+      announceChange();
     }
+    return message;
+  }
+
+  /**
+   * Moves the local bookmarks to the account, then shows the account's, and
+   * keeps them to show next time. If it fails, the ones on screen stay.
+   * Resolves with whether it worked.
+   */
+  async function sync(activeToken: string): Promise<boolean> {
+    const id = ++latestSync.current;
+    // The account has these, and so will the bookmarks it sends
+    for (const [alias, change] of changes.current) {
+      if (change.saved) changes.current.delete(alias);
+    }
+    setSyncing(true);
+    setSyncError(null);
+    try {
+      await moveLocalBookmarksToAccount(activeToken);
+      const [remote, account] = await Promise.all([
+        fetchBookmarks(activeToken),
+        fetchUser(activeToken),
+      ]);
+      // Loaded again, or disconnected, meanwhile
+      if (id !== latestSync.current) return false;
+
+      const saved = [...changes.current.values()]
+        .filter((change) => change.saved)
+        .reduce(
+          (list, { tool, bookmarked }) => withBookmark(list, tool, bookmarked),
+          remote,
+        );
+      showSavedBookmarks(saved);
+      setUser(account);
+      const now = Date.now();
+      setLastSyncedAt(now);
+      await Promise.all([
+        storedAccountBookmarks.set(saved),
+        storedLastSynced.set(now),
+      ]);
+      return true;
+    } catch (err) {
+      if (id === latestSync.current) setSyncError(await handleError(err));
+      return false;
+    } finally {
+      if (id === latestSync.current) setSyncing(false);
+    }
+  }
+
+  /** Loads the account and its bookmarks, or this device's: on opening, and after another page's changes */
+  const load = useEffectEvent(async () => {
+    const [storedToken, lastSynced, account, local] = await Promise.all([
+      storedAuthToken.get(),
+      storedLastSynced.get(),
+      storedAccountBookmarks.get(),
+      storedBookmarks.get(),
+    ]);
+    setConnectError(null);
+    if (storedToken) {
+      setToken(storedToken);
+      setLastSyncedAt(lastSynced);
+      // As last synced, until the account answers, or if it doesn't
+      showSavedBookmarks(withoutRepeats([...(account ?? []), ...local]));
+      if (account) setLoading(false);
+      await sync(storedToken);
+    } else {
+      setSyncError(null);
+      await showDisconnected();
+    }
+    setLoading(false);
   });
 
   useEffect(() => {
-    // Returns nothing, which leaves the message unanswered (as the sender expects)
+    void load();
+    // Returns nothing, which leaves the message unanswered, as its sender expects
     const listener = (message: unknown) => {
-      if (isMessage(message, BOOKMARKS_CHANGED_MESSAGE)) void reload();
+      if (isMessage(message, "rapidtoolset:bookmarks-changed")) void load();
     };
     browser.runtime.onMessage.addListener(listener);
     return () => browser.runtime.onMessage.removeListener(listener);
   }, []);
 
-  // The popup can send the sidebar of its window a tool to show (openSidebar()); one opening for
-  // it restores the tool from storage instead
-  useEffect(() => {
-    if (surface !== "sidebar") return;
+  function isBookmarked(tool: Tool): boolean {
+    return includesTool(bookmarks, tool.alias);
+  }
 
-    const listener = (message: unknown) => {
-      if (!isMessage<ShowToolMessage>(message, SHOW_TOOL_MESSAGE)) return;
-      void getWindowId().then((windowId) => {
-        if (message.windowId === windowId) _setOpenTool(message.tool);
-      });
-    };
-    browser.runtime.onMessage.addListener(listener);
-    return () => browser.runtime.onMessage.removeListener(listener);
-  }, [surface]);
-
-  useEffect(() => {
-    if (debounceTimer.current) clearTimeout(debounceTimer.current);
-
-    if (tab !== "online" || !query.trim()) {
-      abortController.current?.abort();
-      abortController.current = null;
-      setSearchResults([]);
-      setSearchError(null);
-      setHasSearched(false);
-      setIsSearching(false);
+  async function toggle(tool: Tool) {
+    const bookmarked = !isBookmarked(tool);
+    setChangeError(null);
+    if (!token) {
+      showSavedBookmarks(await changeLocalBookmark(tool, bookmarked));
+      announceChange();
       return;
     }
 
-    debounceTimer.current = setTimeout(async () => {
-      abortController.current?.abort();
-      abortController.current = new AbortController();
-
-      setIsSearching(true);
-      setSearchError(null);
-
-      try {
-        const data = await searchTools(
-          query.trim(),
-          getLocale(),
-          abortController.current.signal,
-        );
-        setSearchResults(data.tools);
-        setHasSearched(true);
-      } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        setSearchError(
-          err instanceof Error ? err.message : t("searchErrorUnknown"),
-        );
-        setSearchResults([]);
-      } finally {
-        setIsSearching(false);
-      }
-    }, DEBOUNCE_MS);
-
-    return () => {
-      if (debounceTimer.current) clearTimeout(debounceTimer.current);
-    };
-  }, [query, tab]);
-
-  const filteredBookmarks =
-    tab === "bookmarks" && query.trim()
-      ? bookmarks.filter((b) => {
-          const q = query.trim().toLowerCase();
-          return (
-            b.name.toLowerCase().includes(q) ||
-            b.description.toLowerCase().includes(q)
-          );
-        })
-      : bookmarks;
-
-  const isBookmarked = useCallback(
-    (url: string) => bookmarks.some((b) => b.url === url),
-    [bookmarks],
-  );
-
-  /**
-   * Records a failed request's error, additionally resetting auth state if the token was revoked
-   * (which request() has removed from storage, so the other open pages disconnect too).
-   */
-  const handleRequestError = useCallback((err: unknown) => {
-    setSyncError(err instanceof Error ? err.message : t("syncErrorUnknown"));
-    if (err instanceof AuthRevokedError) {
-      setAuthToken(null);
-      setRemoteUser(null);
-      announceBookmarksChanged();
+    const change: Change = { tool, bookmarked, saved: false };
+    changes.current.set(tool.alias, change);
+    // On screen at once, then in the account, or back as it was if that fails
+    setBookmarks((current) => withBookmark(current, tool, bookmarked));
+    const request = sending.current.then(() =>
+      bookmarked
+        ? addBookmarks(token, [tool.alias])
+        : deleteBookmark(token, tool.alias),
+    );
+    sending.current = request.catch(() => {});
+    try {
+      await request;
+      // Disconnected meanwhile
+      if ((await storedAuthToken.get()) !== token) return;
+      change.saved = true;
+      savedBookmarks.current = withBookmark(
+        savedBookmarks.current,
+        tool,
+        bookmarked,
+      );
+      await storedAccountBookmarks.set(savedBookmarks.current);
+      announceChange();
+    } catch (err) {
+      setChangeError(await handleError(err));
+      // Not if it was changed again since, or the account was disconnected
+      if (changes.current.get(tool.alias) !== change) return;
+      changes.current.delete(tool.alias);
+      setBookmarks((current) =>
+        restoreBookmark(current, tool.alias, savedBookmarks.current),
+      );
     }
-  }, []);
+  }
 
-  const toggleBookmark = useCallback(
-    async (tool: Tool) => {
-      if (authToken) {
-        const alias = tool.alias || extractAlias(tool.url);
-        if (isBookmarked(tool.url)) {
-          setBookmarks((prev) => prev.filter((b) => b.url !== tool.url));
-          deleteRemoteBookmark(authToken, alias).then(
-            announceBookmarksChanged,
-            handleRequestError,
-          );
-        } else {
-          setBookmarks((prev) => [...prev, tool]);
-          upsertRemoteBookmarks(authToken, [alias]).then(
-            announceBookmarksChanged,
-            handleRequestError,
-          );
-        }
-        return;
-      }
-
-      if (isBookmarked(tool.url)) {
-        const updated = await removeBookmark(tool.url);
-        setBookmarks(updated);
-      } else {
-        const updated = await addBookmark(tool);
-        setBookmarks(updated);
-      }
-      announceBookmarksChanged();
-    },
-    [isBookmarked, authToken],
-  );
-
-  /**
-   * Pushes any local bookmarks to the server, then replaces local state with the server's list.
-   * Resolves with whether it succeeded.
-   */
-  const sync = useCallback(
-    async (
-      tokenOverride?: string,
-      options?: { fallbackOnError?: boolean },
-    ): Promise<boolean> => {
-      const activeToken = tokenOverride ?? authToken;
-      if (!activeToken) return false;
-
-      setSyncing(true);
-      setSyncError(null);
-      try {
-        await migrateLocalBookmarksToRemote(activeToken);
-
-        const [remote, user] = await Promise.all([
-          fetchRemoteBookmarks(activeToken, getLocale()),
-          fetchRemoteUser(activeToken),
-        ]);
-        setBookmarks(remote.map((b) => toBookmarkTool(b, getLocale())));
-        setRemoteUser(user);
-
-        const now = Date.now();
-        await saveLastSyncedAt(now);
-        setLastSyncedAt(now);
-        return true;
-      } catch (err) {
-        handleRequestError(err);
-        if (options?.fallbackOnError) {
-          const local = await loadBookmarks();
-          setBookmarks(local);
-        }
-        return false;
-      } finally {
-        setSyncing(false);
-      }
-    },
-    [authToken, handleRequestError],
-  );
-
-  /** The Sync tab's "Sync now", whose result the other open pages then load too. */
-  const syncNow = useCallback(async () => {
-    if (await sync()) announceBookmarksChanged();
-  }, [sync]);
-
-  const connect = useCallback(async () => {
+  async function connect() {
     setConnecting(true);
+    setConnectError(null);
     setSyncError(null);
     try {
-      const token = await requestAuthorization();
-      await saveAuthToken(token);
-      setAuthToken(token);
-      // Automatically sync (push local bookmarks + pull the account's remote list/profile)
-      // as soon as the account is linked, so the UI reflects the account's real state right away.
-      await sync(token);
-      announceBookmarksChanged();
+      // First, as it has to come straight from the click
+      if (!(await requestAccountDataConsent())) {
+        throw new Error(t("syncErrorDenied"));
+      }
+      // Stored by the background script
+      const newToken = await requestAuthorization();
+      setToken(newToken);
+      // Shows the account's bookmarks, this device's included, right away
+      await sync(newToken);
+      announceChange();
     } catch (err) {
-      setSyncError(
+      setConnectError(
         err instanceof Error ? err.message : t("syncErrorConnectFailed"),
       );
     } finally {
       setConnecting(false);
     }
-  }, [sync]);
+  }
 
-  const disconnect = useCallback(async () => {
-    await clearAuthToken();
-    setAuthToken(null);
-    setLastSyncedAt(null);
+  async function disconnect() {
+    const oldToken = token;
+    await forgetAccount();
     setSyncError(null);
-    setRemoteUser(null);
-    const local = await loadBookmarks();
-    setBookmarks(local);
-    announceBookmarksChanged();
-  }, []);
+    await showDisconnected();
+    announceChange();
+    // Last: it's disconnected here whether or not the website answers
+    if (oldToken) await revokeToken(oldToken).catch(() => {});
+  }
 
-  const isSearchMode = tab === "online" && query.trim().length > 0;
+  /** The Sync tab's "Sync now", whose result the other open pages then load too */
+  async function syncNow() {
+    if (token && (await sync(token))) announceChange();
+  }
 
   return {
-    bookmarks: filteredBookmarks,
-    searchResults,
-    query,
-    tab,
-    isSearching,
-    isSearchMode,
-    hasSearched,
-    searchError,
-    loadingBookmarks,
-    setQuery,
-    setTab,
-    restored,
-    openTool,
-    setOpenTool,
-    popupWarningHidden,
-    hidePopupWarning,
+    bookmarks,
+    /** Whether the bookmarks are loading, with none to show yet */
+    loading: loading || (syncing && bookmarks.length === 0),
     isBookmarked,
-    toggleBookmark,
-    connected: !!authToken,
+    toggle,
+    connected: !!token,
+    user,
     connecting,
     syncing,
+    connectError,
+    /** The bookmarks shown aren't the account's, or not its latest, because of it */
     syncError,
+    /** The bookmark is back as it was before the change */
+    changeError,
+    dismissChangeError: () => setChangeError(null),
     lastSyncedAt,
-    remoteUser,
     connect,
     disconnect,
     syncNow,
   };
 }
 
-export type RapidToolSet = ReturnType<typeof useRapidToolSet>;
+export type Bookmarks = ReturnType<typeof useBookmarks>;

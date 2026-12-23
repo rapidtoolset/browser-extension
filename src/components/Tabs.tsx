@@ -5,8 +5,9 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 
-export interface TabItem {
+interface TabItem {
   key: string;
   label: ReactNode;
   /** Shown before the label */
@@ -76,9 +77,13 @@ export function Tabs({ id, items, activeTab, onTabChange }: TabsProps) {
       default:
         return;
     }
+    const nextItem = items[next];
+    if (!nextItem) return;
     event.preventDefault();
+    // The focus goes to the tab last, to stay there for the next arrow key: what the tab shows
+    // may take it on appearing, as the search field does
+    flushSync(() => onTabChange(nextItem.key));
     tabRefs.current[next]?.focus();
-    onTabChange(items[next].key);
   };
 
   return (

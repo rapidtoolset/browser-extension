@@ -1,10 +1,8 @@
 // Which utility classes Bootstrap generates (bootstrap/scss/_utilities.scss,
 // written out by utilities/_api.scss at the end of index.scss): only the
-// groups the site uses, each with all its values, with per-breakpoint copies
-// (.d-md-flex) only for the groups it uses that way. Classes the source uses
-// but this build doesn't generate: `npm run check:bootstrap-classes`.
+// groups the site uses, each with all its values, without print copies
+// (.d-print-none). index.scss compiles no per-breakpoint copies (.d-md-flex).
 
-@use "sass:list";
 @use "sass:map";
 @use "sass:meta";
 
@@ -37,45 +35,8 @@ $utilities: map.remove(
   "viewport-width"
 );
 
-$responsive-utilities:
-  "display",
-  "flex-direction",
-  "justify-content",
-  "align-items",
-  "align-self",
-  "margin-bottom",
-  "margin-start",
-  "padding",
-  "padding-y",
-  "padding-start",
-  "text-align";
-
 @each $key, $utility in $utilities {
   @if meta.type-of($utility) == "map" {
-    $utilities: map.merge(
-      $utilities,
-      (
-        $key:
-          map.merge(
-            $utility,
-            (
-              responsive: list.index($responsive-utilities, $key) != null,
-              print: false,
-            )
-          ),
-      )
-    );
+    $utilities: map.merge($utilities, ($key: map.merge($utility, (print: false))));
   }
 }
-
-// .bg-dark is Bootstrap's gray-dark (gray-800, #343a40), a step lighter than its $dark
-$utilities: map.deep-merge(
-  $utilities,
-  (
-    "background-color": (
-      values: (
-        "dark": RGBA(#{to-rgb($gray-800)}, var(--#{$prefix}bg-opacity)),
-      ),
-    ),
-  )
-);

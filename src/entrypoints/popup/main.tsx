@@ -1,4 +1,3 @@
-import App from "../../components/App";
-import { renderPage } from "../../lib/render";
+import { renderApp } from "@/lib/render";
 
-renderPage(<App surface="popup" />);
+renderApp("popup");

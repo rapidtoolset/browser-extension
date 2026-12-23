@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import classNames from "classnames";
 
 interface EmptyStateProps {
   /** Icon element (size and color are standardized by EmptyState) */
@@ -10,8 +9,6 @@ interface EmptyStateProps {
   description?: ReactNode;
   /** Extra content such as action buttons */
   children?: ReactNode;
-  /** Additional class names applied to the container */
-  className?: string;
 }
 
 /** Message for empty lists, straight on the page background (no panel). */
@@ -20,15 +17,9 @@ export default function EmptyState({
   title,
   description,
   children,
-  className,
 }: EmptyStateProps) {
   return (
-    <div
-      className={classNames(
-        "d-flex flex-column align-items-center gap-2 p-4 text-center",
-        className,
-      )}
-    >
+    <div className="d-flex flex-column align-items-center gap-2 p-4 text-center">
       {icon && (
         <span className="empty-state-icon mb-1 text-body-secondary">
           {icon}

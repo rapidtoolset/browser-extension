@@ -1,6 +1,6 @@
 import { browser } from "wxt/browser";
-import { SHOW_TOOL_MESSAGE, sendToOtherPages } from "./messages";
-import { saveOpenTool } from "./storage";
+import { notifyOtherPages } from "./messages";
+import { storedSurface } from "./storage";
 import type { Tool } from "./types";
 
 /** Firefox's sidebar API, which the extension API types (Chrome's) leave out */
@@ -50,14 +50,19 @@ export function openSidebar(tool?: Tool | null): void {
   // tool from storage, one already open gets it in a message
   const handedOver = tool
     ? Promise.all([
-        saveOpenTool("sidebar", tool),
-        saveOpenTool("popup", null),
+        storedSurface.sidebar.openTool.set(tool),
+        storedSurface.popup.openTool.set(null),
         getWindowId().then((id) =>
-          sendToOtherPages({ type: SHOW_TOOL_MESSAGE, tool, windowId: id }),
+          notifyOtherPages({
+            type: "rapidtoolset:show-tool",
+            tool,
+            windowId: id,
+          }),
         ),
       ])
     : undefined;
 
+  // Firefox's right away, Chrome's once the window is known
   const opened = sidebarAction
     ? sidebarAction.open()
     : getWindowId().then((id) => {

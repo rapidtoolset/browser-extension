@@ -85,6 +85,10 @@
     "message": "Une erreur s’est produite",
     "description": "Error shown when a tool search fails without a more specific message"
   },
+  "errorUnreachable": {
+    "message": "Impossible de joindre RapidToolSet. Vérifiez votre connexion Internet.",
+    "description": "Error shown when the RapidToolSet website can't be reached or doesn't answer in time"
+  },
   "statusLoading": {
     "message": "Chargement…",
     "description": "Status text shown while bookmarks are loading"
@@ -92,6 +96,24 @@
   "emptyOnlinePrompt": {
     "message": "Saisissez une requête pour rechercher des outils en ligne.",
     "description": "Placeholder message in the online tab before searching"
+  },
+  "recentTools": {
+    "message": "Utilisés récemment",
+    "description": "Heading above the tools last opened from the extension, in the online tab before searching. Shown in capitals"
+  },
+  "clearRecentTools": {
+    "message": "Effacer les outils récents",
+    "description": "Item of the settings menu, emptying the \"Recently used\" list of tools"
+  },
+  "toolsFound": {
+    "message": "Outils trouvés : $COUNT$",
+    "description": "What screen readers say once a search is done ($COUNT$ is a number)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
   },
   "emptyNoToolsFound": {
     "message": "Aucun outil trouvé pour « $QUERY$ »",
@@ -252,5 +274,153 @@
   "syncAccountEmail": {
     "message": "E-mail",
     "description": "Label for the disabled field showing the connected RapidToolSet account's email"
+  },
+  "menuQrSelection": {
+    "message": "Créer un code QR pour « %s »",
+    "description": "Context menu item on selected text: opens the website's QR code generator with that text. The browser puts the selected text in place of %s: keep %s, in the language's quotation marks"
+  },
+  "menuQrLink": {
+    "message": "Créer un code QR pour le lien",
+    "description": "Context menu item on a link: opens the website's QR code generator with the link's address"
+  },
+  "menuQrPage": {
+    "message": "Créer un code QR pour cette page",
+    "description": "Context menu item on a page: opens the website's QR code generator with the page's address"
+  },
+  "menuCleanLink": {
+    "message": "Nettoyer le lien",
+    "description": "Context menu item on a link: opens the website's URL cleaner, which removes tracking parameters, with the link's address"
+  },
+  "menuCleanPageLink": {
+    "message": "Nettoyer le lien de cette page",
+    "description": "Context menu item on a page: opens the website's URL cleaner, which removes tracking parameters, with the page's address"
+  },
+  "menuReadQr": {
+    "message": "Lire le code QR",
+    "description": "Context menu item on an image: opens the website's QR code reader with the image, which reads the QR codes in it"
+  },
+  "menuExtractText": {
+    "message": "Extraire le texte",
+    "description": "Context menu item on an image: opens the website's OCR text extractor with the image, which reads the text in it"
+  },
+  "menuExtractColors": {
+    "message": "Extraire les couleurs",
+    "description": "Context menu item on an image: opens the website's image color extractor with the image, which lists its colors"
+  },
+  "menuImageCompress": {
+    "message": "Compresser l'image",
+    "description": "Context menu item on an image: opens the website's image compressor with the image, to make its file smaller"
+  },
+  "menuImageCrop": {
+    "message": "Recadrer l'image",
+    "description": "Context menu item on an image: opens the website's image cropper with the image"
+  },
+  "menuImageResize": {
+    "message": "Redimensionner l'image",
+    "description": "Context menu item on an image: opens the website's image resizer with the image"
+  },
+  "menuImageRotate": {
+    "message": "Faire pivoter l'image",
+    "description": "Context menu item on an image: opens the website's image rotator with the image"
+  },
+  "menuImageCensor": {
+    "message": "Masquer des parties de l'image",
+    "description": "Context menu item on an image: opens the website's image censor with the image, to blur or cover parts of it such as faces"
+  },
+  "menuImageConvert": {
+    "message": "Convertir le format de l'image",
+    "description": "Context menu item on an image: opens the website's image converter with the image, to save it in another file format"
+  },
+  "menuChangeCase": {
+    "message": "Changer la casse",
+    "description": "Context submenu on selected text, listing letter cases: each item opens the website's case converter with the text converted to that case"
+  },
+  "menuCaseUpper": {
+    "message": "Majuscules",
+    "description": "Item of the Change case submenu: all capital letters, as the website's case converter names it"
+  },
+  "menuCaseLower": {
+    "message": "Minuscules",
+    "description": "Item of the Change case submenu: all small letters, as the website's case converter names it"
+  },
+  "menuCaseSentence": {
+    "message": "Casse de phrase",
+    "description": "Item of the Change case submenu: a capital letter at the start of each sentence, as the website's case converter names it"
+  },
+  "menuCaseCapital": {
+    "message": "Majuscule à chaque mot",
+    "description": "Item of the Change case submenu: a capital letter at the start of each word, as the website's case converter names it"
+  },
+  "menuCaseCamel": {
+    "message": "camelCase",
+    "description": "Item of the Change case submenu: a programmers' format, written as an example of itself (usually not translated)"
+  },
+  "menuCasePascal": {
+    "message": "PascalCase",
+    "description": "Item of the Change case submenu: a programmers' format, written as an example of itself (usually not translated)"
+  },
+  "menuCaseSnake": {
+    "message": "snake_case",
+    "description": "Item of the Change case submenu: a programmers' format, written as an example of itself (usually not translated)"
+  },
+  "menuCaseKebab": {
+    "message": "kebab-case",
+    "description": "Item of the Change case submenu: a programmers' format, written as an example of itself (usually not translated)"
+  },
+  "menuCaseConstant": {
+    "message": "CONSTANT_CASE",
+    "description": "Item of the Change case submenu: a programmers' format, written as an example of itself (usually not translated)"
+  },
+  "menuCount": {
+    "message": "Compter",
+    "description": "Context submenu on selected text, listing what can be counted in it: each item opens the website's counter for that with the text"
+  },
+  "menuCountWords": {
+    "message": "Mots",
+    "description": "Item of the Count submenu: opens the website's word counter with the selected text"
+  },
+  "menuCountCharacters": {
+    "message": "Caractères",
+    "description": "Item of the Count submenu: opens the website's character counter with the selected text"
+  },
+  "menuCountSentences": {
+    "message": "Phrases",
+    "description": "Item of the Count submenu: opens the website's sentence counter with the selected text"
+  },
+  "menuCountParagraphs": {
+    "message": "Paragraphes",
+    "description": "Item of the Count submenu: opens the website's paragraph counter with the selected text"
+  },
+  "menuCountReadingTime": {
+    "message": "Temps de lecture",
+    "description": "Item of the Count submenu: opens the website's reading time estimator, which tells how long the selected text takes to read"
+  },
+  "menuCountAll": {
+    "message": "Statistiques du texte",
+    "description": "Item of the Count submenu: opens the website's text statistics counter, which counts the selected text's characters, words, sentences, lines and paragraphs at once"
+  },
+  "menuEncode": {
+    "message": "Encoder",
+    "description": "Context submenu on selected text, listing formats: each item opens the website's encoder for that format with that text"
+  },
+  "menuDecode": {
+    "message": "Décoder",
+    "description": "Context submenu on selected text, listing formats: each item opens the website's decoder for that format with that text"
+  },
+  "menuBase64": {
+    "message": "Base64",
+    "description": "Item of the Encode and Decode submenus, the Base64 format: opens the website's Base64 encoder or decoder with the selected text"
+  },
+  "menuUrl": {
+    "message": "URL",
+    "description": "Item of the Encode and Decode submenus, URL encoding (percent-encoding): opens the website's URL encoder or decoder with the selected text"
+  },
+  "menuHtmlEntities": {
+    "message": "Entités HTML",
+    "description": "Item of the Encode and Decode submenus, HTML entities such as &lt; for <: opens the website's HTML entities encoder or decoder with the selected text"
+  },
+  "menuJwt": {
+    "message": "JWT",
+    "description": "Item of the Decode submenu, a JSON Web Token: opens the website's JWT parser, which decodes it, with the selected text"
   }
 }

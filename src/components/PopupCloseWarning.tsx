@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { t } from "@/lib/i18n";
 
 interface Props {
   /** The tool's page on the website, which the warning links to */

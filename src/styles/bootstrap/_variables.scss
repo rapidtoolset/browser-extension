@@ -40,37 +40,15 @@ $primary-fill-dark: $primary-dark;
 $link-color: shade-color($primary, 20%);
 $link-hover-color: shade-color($primary, 40%);
 $link-color-dark: $primary-dark;
-$primary-text-emphasis-dark: $primary-dark;
 
 // Components read the theme's accent from custom properties (_theme.scss),
 // where Bootstrap would compile the light theme's $primary into them
 $input-focus-border-color: var(--color-focus-border);
 $input-btn-focus-color: var(--bs-focus-ring-color);
 $focus-ring-box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
-$form-check-input-checked-bg-color: var(--bs-primary);
-$form-check-input-indeterminate-bg-color: var(--bs-primary);
-$form-range-thumb-bg: var(--bs-primary);
-$form-range-thumb-active-bg: var(--color-range-thumb-active);
-$form-range-thumb-focus-box-shadow:
-  0 0 0 1px var(--bs-body-bg),
-  0 0 0 0.25rem var(--bs-focus-ring-color);
-// Bootstrap's disabled thumb is see-through and would show where the track's
-// fill ends (_components.scss); it takes the fill's solid color instead
-$form-range-thumb-disabled-bg: var(--range-fill-color);
-$list-group-active-color: var(--color-on-primary);
-$list-group-active-bg: var(--color-primary-fill);
-
-// No thin text: intros use .fs-5 (regular weight), and .lead, should it come
-// back, is regular too instead of Bootstrap's 300
-$lead-font-weight: 400;
-
-// Tables: cells in the body color, not Bootstrap's emphasis color (pure black,
-// or white in the dark theme, which the site keeps off text); striped, hovered
-// and active rows follow it. Headers take the title color (_components.scss).
-$table-color: var(--bs-body-color);
 $btn-link-focus-shadow-rgb: var(--bs-primary-rgb);
 
-// Floating labels (InputText, InputDropdown, Code, Text, ColorField…): the
+// Floating labels: the
 // title color (.text-dark-emphasis), as they name their field, in every
 // component and state. Bootstrap's 65% of the body color is 4.9:1 in the light
 // theme and 5.9:1 in the dark one; the title color is 8.2:1 and 9.5:1, and
@@ -80,7 +58,7 @@ $btn-link-focus-shadow-rgb: var(--bs-primary-rgb);
 $form-floating-label-color: var(--bs-dark-text-emphasis);
 $form-floating-label-disabled-color: $form-floating-label-color;
 
-// Dropdowns (search results, selects, menus, popovers): frosted glass, a
+// Dropdowns (menus): frosted glass, a
 // translucent gray mixed from the text color over a blur of what's under it
 // (_components.scss), so it holds in both themes and stands apart from the
 // page and the panels. Hovered and highlighted items lay a translucent gray of
@@ -107,17 +85,3 @@ $dropdown-link-active-bg: color-mix(
   var(--bs-body-color) 13%,
   transparent
 );
-
-// Tooltips: the same glass in the tooltip's inverted colors, so they stand out
-// from the page and from dropdowns. Fully opaque: an opacity under 1 cuts the
-// blur off from the page.
-$tooltip-bg: color-mix(in srgb, var(--bs-emphasis-color) 72%, transparent);
-$tooltip-opacity: 1;
-
-// Keys: a bordered chip in the text color (the border is in _components.scss,
-// the gray per theme in _theme.scss)
-$kbd-padding-y: 0.2rem;
-$kbd-padding-x: 0.4rem;
-$kbd-font-size: 0.875rem;
-$kbd-color: var(--bs-body-color);
-$kbd-bg: var(--kbd-bg);

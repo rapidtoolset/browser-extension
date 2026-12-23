@@ -1,13 +1,9 @@
 {
+  "extends": "./.wxt/tsconfig.json",
   "compilerOptions": {
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["src/*"]
-    }
-  },
-  "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
-  ],
-  "files": []
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  }
 }

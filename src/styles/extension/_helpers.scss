@@ -51,6 +51,17 @@
   }
 }
 
+// Icons (src/components/icons.tsx): as large as their font size, in the text's color
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  font-size: 1.5rem;
+  fill: currentColor;
+  user-select: none;
+}
+
 // Arrows pointing to where the text starts (back) turn in right-to-left languages
 [dir="rtl"] .flip-rtl {
   transform: scaleX(-1);
@@ -65,6 +76,11 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+// The weight of uppercase titles (tool names), as on the website
+.fw-extrabold {
+  font-weight: 800 !important;
 }
 
 .min-h-0 {

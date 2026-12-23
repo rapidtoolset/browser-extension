@@ -1,7 +1,7 @@
-import ViewSidebarOutlinedIcon from "@mui/icons-material/ViewSidebarOutlined";
-import { t } from "../lib/i18n";
-import { openSidebar } from "../lib/sidebar";
-import type { Tool } from "../lib/types";
+import { t } from "@/lib/i18n";
+import { openSidebar } from "@/lib/sidebar";
+import type { Tool } from "@/lib/types";
+import { ViewSidebarOutlinedIcon } from "./icons";
 
 interface Props {
   /** The tool open in the popup, if any, which moves to the sidebar */

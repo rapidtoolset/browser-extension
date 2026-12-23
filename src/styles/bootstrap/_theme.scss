@@ -12,8 +12,7 @@
   $accent,
   $fill,
   $on-accent,
-  $focus-border,
-  $range-thumb-active
+  $focus-border
 ) {
   $hover-bg: tint-color($fill, $btn-hover-bg-tint-amount);
   $hover-border: tint-color($fill, $btn-hover-border-tint-amount);
@@ -35,27 +34,21 @@
   --color-primary-active-bg: #{$active-bg};
   --color-primary-active-border: #{$active-border};
   --color-primary-focus-shadow-rgb: #{to-rgb($focus-shadow)};
-  --color-range-thumb-active: #{$range-thumb-active};
 }
 
-// Light: Bootstrap's own focus border (50% tint) and pressed slider thumb (70% tint)
+// Light: Bootstrap's own focus border (50% tint)
 :root,
 [data-bs-theme="light"] {
-  $focus-border: tint-color($primary, 50%);
-  $range-thumb-active: tint-color($primary, 70%);
   @include accent-properties(
     $primary,
     $primary-fill,
     $on-primary,
-    $focus-border,
-    $range-thumb-active
+    tint-color($primary, 50%)
   );
-  --kbd-bg: var(--#{$prefix}gray-200);
 }
 
-// Dark: the accent itself as the focus border, a 35% tint for the pressed thumb
+// Dark: the accent itself as the focus border
 @include color-mode(dark, true) {
-  $range-thumb-active: tint-color($primary-dark, 35%);
   --#{$prefix}primary: #{$primary-dark};
   --#{$prefix}primary-rgb: #{to-rgb($primary-dark)};
   --#{$prefix}focus-ring-color: #{rgba($primary-dark, $focus-ring-opacity)};
@@ -63,8 +56,6 @@
     $primary-dark,
     $primary-fill-dark,
     $on-primary-dark,
-    $primary-dark,
-    $range-thumb-active
+    $primary-dark
   );
-  --kbd-bg: var(--#{$prefix}gray-700);
 }

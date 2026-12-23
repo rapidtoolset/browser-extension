@@ -5,20 +5,18 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import { KeyboardArrowDownIcon } from "./icons";
 
 interface HeaderDropdownProps {
   /** Content rendered inside the trigger button (before the chevron) */
   triggerContent: ReactNode;
   /** ARIA label for the trigger button and the menu */
   ariaLabel: string;
-  /** Minimum width of the dropdown menu */
-  minWidth?: string;
   /**
    * Menu items (`menuitem` or `menuitemradio` elements, the selected ones with
-   * the `active` class). Pass a function to receive a `close()` callback.
+   * the `active` class), given a function closing the menu
    */
-  children: ReactNode | ((close: () => void) => ReactNode);
+  children: (close: () => void) => ReactNode;
 }
 
 // menuitem, menuitemradio and menuitemcheckbox
@@ -32,7 +30,6 @@ const MENU_ITEM_SELECTOR = '[role^="menuitem"]';
 export default function HeaderDropdown({
   triggerContent,
   ariaLabel,
-  minWidth = "160px",
   children,
 }: HeaderDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -132,11 +129,11 @@ export default function HeaderDropdown({
             // Aligned with the button's end edge, which is its left one in right-to-left layouts
             insetInlineEnd: 0,
             zIndex: 1050,
-            minWidth,
+            minWidth: "160px",
           }}
           onKeyDown={handleMenuKeyDown}
         >
-          {typeof children === "function" ? children(close) : children}
+          {children(close)}
         </ul>
       )}
     </div>

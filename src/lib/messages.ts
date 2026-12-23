@@ -1,47 +1,46 @@
 import { browser } from "wxt/browser";
 import type { Tool } from "./types";
 
-/**
- * Runtime message telling the extension's other open pages (the popup, the
- * sidebars of other windows) that the bookmarks or the linked account changed,
- * so they load them again. The popup only lives while it has focus, but the
- * sidebar stays open beside it.
- */
-export const BOOKMARKS_CHANGED_MESSAGE = "rapidtoolset:bookmarks-changed";
+/** Messages between the extension's pages (the popup, sidebars) and its background script */
+export type Message =
+  /** A page asks the background script to link an account (requestAuthorization()) */
+  | { type: "rapidtoolset:authorize" }
+  /**
+   * The bookmarks or the linked account changed: the other open pages load
+   * them again. The popup comes and goes, but sidebars stay open beside it.
+   */
+  | { type: "rapidtoolset:bookmarks-changed" }
+  /** The popup asks the sidebar of its window to show a tool (openSidebar()) */
+  | {
+      type: "rapidtoolset:show-tool";
+      tool: Tool;
+      /** The popup's window: other windows' sidebars ignore the message */
+      windowId: number | undefined;
+    };
 
-/** Runtime message from the popup asking the sidebar of its window to show a tool. */
-export const SHOW_TOOL_MESSAGE = "rapidtoolset:show-tool";
-
-export interface ShowToolMessage {
-  type: typeof SHOW_TOOL_MESSAGE;
-  tool: Tool;
-  /** The popup's window: other windows' sidebars ignore the message */
-  windowId: number | undefined;
-}
-
-/** Whether `message` (received by `runtime.onMessage`) is one of type `type`. */
-export function isMessage<T extends { type: string }>(
+/** Whether `message`, received by `runtime.onMessage`, is a message of type `type`. */
+export function isMessage<T extends Message["type"]>(
   message: unknown,
-  type: T["type"],
-): message is T {
+  type: T,
+): message is Extract<Message, { type: T }> {
   return (
-    !!message &&
     typeof message === "object" &&
+    message !== null &&
     (message as { type?: unknown }).type === type
   );
 }
 
 /**
- * Sends a message to the extension's other open pages, and its background
- * script, which ignores it. None of them answers, and there may be no page to
- * receive it, so the browser's complaints about that are dropped.
+ * Tells the extension's other open pages, and its background script, which
+ * ignores it. None of them answers, and there may be none, so the browser's
+ * complaint about that is dropped.
  */
-export async function sendToOtherPages(
-  message: { type: typeof BOOKMARKS_CHANGED_MESSAGE } | ShowToolMessage,
+export async function notifyOtherPages(
+  message: Exclude<Message, { type: "rapidtoolset:authorize" }>,
 ): Promise<void> {
   try {
     await browser.runtime.sendMessage(message);
   } catch {
-    // No receiver
+    // No page to receive it
   }
 }

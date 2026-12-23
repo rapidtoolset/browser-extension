@@ -1,33 +1,22 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import classNames from "classnames";
-import { DEFAULT_FONT_WEIGHT } from "@/lib/constants";
+import { t } from "@/lib/i18n";
+import type { Tool } from "@/lib/types";
 import BookmarkButton from "./BookmarkButton";
-import { t } from "../lib/i18n";
-import type { Tool } from "../lib/types";
+import ToolLink, { type ToolActions } from "./ToolLink";
 
-interface Props {
+interface Props extends ToolActions {
   tool: Tool;
+  /** Leaves out the description */
+  compact?: boolean;
   bookmarked: boolean;
   onToggleBookmark: (tool: Tool) => void;
-  /**
-   * Opens the tool inside the extension (the popup or the sidebar). Without it,
-   * the tool's link opens the website in a new tab
-   */
-  onOpen?: (tool: Tool) => void;
 }
 
-function hasModifierKey(event: MouseEvent): boolean {
-  return event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
-}
-
+/** A tool in a list: its name, opening it, its description and its bookmark. */
 export default function ToolCard(props: Props) {
-  const { tool, bookmarked, onToggleBookmark, onOpen } = props;
+  const { tool, compact, bookmarked, onToggleBookmark } = props;
+  const { onOpen, onUse } = props;
   const [expanded, setExpanded] = useState(false);
   const [clamped, setClamped] = useState(false);
   const descRef = useRef<HTMLParagraphElement>(null);
@@ -42,39 +31,27 @@ export default function ToolCard(props: Props) {
   }, [tool.description, checkClamp]);
 
   return (
-    <div className="bg-body-tertiary rounded d-flex align-items-start gap-2 p-3 flex-shrink-0">
+    <div
+      className={classNames(
+        "bg-body-tertiary rounded d-flex gap-2 flex-shrink-0",
+        compact ? "align-items-center px-3 py-2" : "align-items-start p-3",
+      )}
+    >
       <div className="min-w-0 flex-grow-1">
         {/* Balancing applies to the block around the (inline) link */}
         <div className="text-balance">
-          {/* With onOpen, a click opens the tool in the extension. The link stays a real one, so a
-              middle click or a click with a modifier key still does what it does on links (a new tab
-              or window) */}
-          <a
-            href={tool.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(event) => {
-              if (!onOpen || hasModifierKey(event)) return;
-              event.preventDefault();
-              onOpen(tool);
-            }}
-            className="link-reset text-dark-emphasis text-uppercase"
-            style={{
-              fontWeight: DEFAULT_FONT_WEIGHT,
-              overflowWrap: "anywhere",
-            }}
-          >
-            {tool.name}
-          </a>
+          <ToolLink tool={tool} onOpen={onOpen} onUse={onUse} />
         </div>
-        <p
-          ref={descRef}
-          className={classNames("text-muted small text-balance mt-1 mb-0", {
-            "line-clamp-2": !expanded,
-          })}
-        >
-          {tool.description}
-        </p>
+        {!compact && (
+          <p
+            ref={descRef}
+            className={classNames("text-muted small text-balance mt-1 mb-0", {
+              "line-clamp-2": !expanded,
+            })}
+          >
+            {tool.description}
+          </p>
+        )}
         {(clamped || expanded) && (
           // .btn-reset inherits its font, so the wrapper sets the size
           <div className="small mt-1">

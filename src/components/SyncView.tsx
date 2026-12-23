@@ -1,41 +1,17 @@
-import CloudDoneIcon from "@mui/icons-material/CloudDone";
-import CloudOutlinedIcon from "@mui/icons-material/CloudOutlined";
-import LinkIcon from "@mui/icons-material/Link";
-import LinkOffIcon from "@mui/icons-material/LinkOff";
-import SyncIcon from "@mui/icons-material/Sync";
 import { formatDistanceToNow } from "date-fns";
-import EmptyState from "@/components/EmptyState";
-import ErrorAlert from "@/components/ErrorAlert";
-import { getDateFnsLocale, t } from "../lib/i18n";
-import type { RemoteUser } from "../lib/types";
+import type { Bookmarks } from "@/hooks/useBookmarks";
+import { getDateFnsLocale, t } from "@/lib/i18n";
+import EmptyState from "./EmptyState";
+import ErrorAlert from "./ErrorAlert";
+import { CloudOutlinedIcon, LinkIcon, LinkOffIcon, SyncIcon } from "./icons";
 
 /** Icons in buttons at 1.25em, as the website sizes icons in text */
 const BUTTON_ICON_STYLE = { fontSize: "1.25em" };
 
-interface Props {
-  connected: boolean;
-  connecting: boolean;
-  syncing: boolean;
-  error: string | null;
-  lastSyncedAt: number | null;
-  user: RemoteUser | null;
-  onConnect: () => void;
-  onDisconnect: () => void;
-  onSync: () => void;
-}
-
-export default function SyncView(props: Props) {
-  const {
-    connected,
-    connecting,
-    syncing,
-    error,
-    lastSyncedAt,
-    user,
-    onConnect,
-    onDisconnect,
-    onSync,
-  } = props;
+/** The Sync tab: linking a RapidToolSet account, which then keeps the bookmarks. */
+export default function SyncView({ account }: { account: Bookmarks }) {
+  const { connected, connecting, syncing, lastSyncedAt, user } = account;
+  const error = account.connectError ?? account.syncError;
 
   if (!connected) {
     return (
@@ -43,7 +19,7 @@ export default function SyncView(props: Props) {
         <button
           type="button"
           className="btn btn-primary d-inline-flex align-items-center gap-2 mt-2"
-          onClick={() => onConnect()}
+          onClick={() => account.connect()}
           disabled={connecting}
         >
           <LinkIcon style={BUTTON_ICON_STYLE} />
@@ -54,34 +30,25 @@ export default function SyncView(props: Props) {
     );
   }
 
+  let status = t("syncNeverSynced");
+  if (syncing) status = t("syncSyncing");
+  else if (lastSyncedAt) {
+    status = t(
+      "syncedAgo",
+      formatDistanceToNow(lastSyncedAt, {
+        addSuffix: true,
+        locale: getDateFnsLocale(),
+      }),
+    );
+  }
+
   return (
     <div className="d-flex flex-column flex-grow-1 gap-3">
-      <div className="bg-body-tertiary rounded d-flex align-items-center gap-3 p-3">
-        <span
-          className="d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded bg-body-secondary"
-          style={{ width: 42, height: 42, color: "var(--bs-primary)" }}
-          aria-hidden="true"
-        >
-          <CloudDoneIcon />
+      <div className="bg-body-tertiary rounded d-flex flex-column p-3">
+        <span className="fw-bold text-dark-emphasis text-balance">
+          {t("syncConnected")}
         </span>
-        <div className="d-flex flex-column min-w-0">
-          <span className="fw-bold text-dark-emphasis text-balance">
-            {t("syncConnected")}
-          </span>
-          <span className="small text-body-secondary text-balance">
-            {syncing
-              ? t("syncSyncing")
-              : lastSyncedAt
-                ? t(
-                    "syncedAgo",
-                    formatDistanceToNow(lastSyncedAt, {
-                      addSuffix: true,
-                      locale: getDateFnsLocale(),
-                    }),
-                  )
-                : t("syncNeverSynced")}
-          </span>
-        </div>
+        <span className="small text-body-secondary text-balance">{status}</span>
       </div>
 
       <div className="bg-body-tertiary rounded d-flex flex-column gap-3 p-3">
@@ -114,7 +81,7 @@ export default function SyncView(props: Props) {
         <button
           type="button"
           className="btn btn-secondary flex-fill text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
-          onClick={() => onSync()}
+          onClick={() => account.syncNow()}
           disabled={syncing}
         >
           <SyncIcon
@@ -126,7 +93,7 @@ export default function SyncView(props: Props) {
         <button
           type="button"
           className="btn btn-secondary flex-fill text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
-          onClick={() => onDisconnect()}
+          onClick={() => account.disconnect()}
         >
           <LinkOffIcon style={BUTTON_ICON_STYLE} />
           {t("syncDisconnect")}
