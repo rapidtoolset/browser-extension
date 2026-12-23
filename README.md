@@ -5,12 +5,12 @@ Browser extension for [rapidtoolset.com](https://rapidtoolset.com/): search, boo
 **Install:** [Chrome](https://chromewebstore.google.com/detail/njmnbhbdgnbkjknnmfhinhbbpjpcclld) · [Firefox](https://addons.mozilla.org/en-US/firefox/addon/rapidtoolset/)
 
 <p>
-  <img src="store/screenshot-1-search.png" width="49%" alt="Searching for tools in the popup" />
-  <img src="store/screenshot-2-bookmarks.png" width="49%" alt="Bookmarked tools in the popup" />
-  <img src="store/screenshot-3-sync.png" width="49%" alt="Bookmarks synced with a RapidToolSet account" />
-  <img src="store/screenshot-4-popup-tool.png" width="49%" alt="A tool open in the popup" />
-  <img src="store/screenshot-5-sidebar.png" width="49%" alt="A tool open in the sidebar, next to a web page" />
-  <img src="store/screenshot-6-context-menu.png" width="49%" alt="The right-click menu creating a QR code from the selected text" />
+  <img src="store/screenshot-1-search.png" width="49%" vspace="2" alt="Searching for tools in the popup" />
+  <img src="store/screenshot-2-bookmarks.png" width="49%" vspace="2" alt="Bookmarked tools in the popup" />
+  <img src="store/screenshot-3-sync.png" width="49%" vspace="2" alt="Bookmarks synced with a RapidToolSet account" />
+  <img src="store/screenshot-4-popup-tool.png" width="49%" vspace="2" alt="A tool open in the popup" />
+  <img src="store/screenshot-5-sidebar.png" width="49%" vspace="2" alt="A tool open in the sidebar, next to a web page" />
+  <img src="store/screenshot-6-context-menu.png" width="49%" vspace="2" alt="The right-click menu creating a QR code from the selected text" />
 </p>
 
 ## Develop
