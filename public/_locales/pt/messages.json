@@ -92,16 +92,16 @@
     "description": "Placeholder message in the online tab before searching"
   },
   "welcomeBackTitle": {
-    "message": "Olá de novo!",
+    "message": "Olá de novo",
     "description": "Heading of the box with the tools last opened from the extension, in the online tab before searching. Shown in capitals"
   },
   "welcomeBackText": {
     "message": "Continue a partir de onde ficou.",
-    "description": "Text below the \"Welcome back!\" heading, above the tools last opened from the extension"
+    "description": "Text below the \"Welcome back\" heading, above the tools last opened from the extension"
   },
   "clearRecentTools": {
     "message": "Limpar recentes",
-    "description": "Item of the settings menu, clearing the tools last opened from the extension (those in the \"Welcome back!\" box)"
+    "description": "Item of the settings menu, clearing the tools last opened from the extension (those in the \"Welcome back\" box)"
   },
   "toolsFound": {
     "message": "Ferramentas encontradas: $COUNT$",

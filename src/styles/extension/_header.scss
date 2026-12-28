@@ -4,7 +4,7 @@
 // the popup
 
 // The website's colors, dark in both themes: charcoal in the light one, and in
-// the dark one nearly black, darker than the popup below it
+// the dark one a little darker than the popup below it
 .extension-header {
   // The box the buttons are on (.header-buttons), and a step stronger, the color of
   // the one under the pointer
@@ -18,10 +18,10 @@
 }
 
 [data-bs-theme="dark"] .extension-header {
-  --header-shape: #2c3137;
-  --header-button: #3c4248;
+  --header-shape: #31373c;
+  --header-button: #42474d;
 
-  background-color: #121417;
+  background-color: #1a1d20;
 }
 
 // The logo: the bolt beside the website's address in heavy capitals, over its
@@ -162,7 +162,22 @@
     var(--bs-body-bg)
   );
 
+  // Over the tool, which its shadow falls on
+  position: relative;
+  z-index: 1;
   background-color: var(--tool-bar-bg);
+
+  // The shadow of the website's header, which here the tool scrolls under: in the
+  // page's color, so nothing shows until the tool is scrolled, then it fades out
+  // before the bar. As wide as the tool without its padding (EMBED_PADDING in
+  // ToolView), which leaves out its scrollbar
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(100% + var(--bs-border-width)) 1rem auto;
+    box-shadow: 0 -16px 12px 24px var(--bs-body-bg);
+    clip-path: inset(0 0 -20px);
+  }
 }
 
 [data-bs-theme="dark"] .tool-bar {
