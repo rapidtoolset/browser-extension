@@ -3,13 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <!-- Chrome's side panel and Firefox's sidebar. For Firefox (sidebar_action),
-         its icon in the sidebar switcher, and no opening by itself when the
-         extension is installed; its title is the extension's name -->
+         its icon in the sidebar switcher, no opening by itself when the extension
+         is installed, and none of Firefox's own styles, which make all text the
+         size of the system's captions; its title is the extension's name -->
     <meta
       name="manifest.default_icon"
       content="{ '16': 'icon16.png', '32': 'icon32.png' }"
     />
     <meta name="manifest.open_at_install" content="false" />
+    <meta name="manifest.browser_style" content="false" />
   </head>
   <body>
     <div id="root"></div>

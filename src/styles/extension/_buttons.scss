@@ -1,11 +1,7 @@
-// Header buttons, as on the website (rapid-tool-set's src/styles/site/_buttons.scss):
-// a tint of the text color, darker on hover
+// Icon buttons on the tools and above an open one, as on the website
+// (rapid-tool-set's src/styles/site/_buttons.scss): a background on hover only
 
 [data-bs-theme="light"] {
-  .btn-highlight {
-    background-color: rgba($body-color, 0.1);
-  }
-
   .btn-bookmark:hover {
     background-color: var(--bs-gray-400);
     transition: background-color var(--transition-duration)
@@ -14,10 +10,6 @@
 }
 
 [data-bs-theme="dark"] {
-  .btn-highlight {
-    background-color: rgba($body-color, 0.6);
-  }
-
   .btn-bookmark:hover {
     background-color: var(--bs-gray-700);
     transition: background-color var(--transition-duration)

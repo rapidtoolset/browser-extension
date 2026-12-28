@@ -1,28 +1,44 @@
-import { type ReactNode, useId } from "react";
+import { useId } from "react";
 import { t } from "@/lib/i18n";
 import type { Tool } from "@/lib/types";
-import AreaHeader from "./AreaHeader";
+import ToolLink, { type ToolActions } from "./ToolLink";
 
-interface Props {
+interface Props extends ToolActions {
   tools: Tool[];
-  /** Draws a tool by its name only */
-  renderTool: (tool: Tool) => ReactNode;
 }
 
 /**
- * The tools last opened from the extension, which the Online tab shows before a
- * search. The settings menu clears them.
+ * The tools last opened from the extension, in the box the website's homepage
+ * has for them (its RecentTools). The Online tab shows it before a search, and
+ * the settings menu clears it.
  */
-export default function RecentToolsView({ tools, renderTool }: Props) {
+export default function RecentToolsView({ tools, onOpen, onUse }: Props) {
   const titleId = useId();
 
   return (
     <section
       aria-labelledby={titleId}
-      className="d-flex flex-column flex-shrink-0 gap-2"
+      className="recent-tools flex-shrink-0 m-auto bg-body-tertiary rounded text-center"
     >
-      <AreaHeader id={titleId}>{t("recentTools")}</AreaHeader>
-      <div className="tool-grid">{tools.map(renderTool)}</div>
+      <h2
+        id={titleId}
+        className="recent-tools-title mb-2 text-dark-emphasis text-uppercase text-balance"
+      >
+        {t("welcomeBackTitle")}
+      </h2>
+      <p className="mb-4 text-muted text-balance">{t("welcomeBackText")}</p>
+      <ul className="list-unstyled mb-0 d-flex flex-column gap-3">
+        {tools.map((tool) => (
+          <li key={tool.alias}>
+            <ToolLink
+              tool={tool}
+              onOpen={onOpen}
+              onUse={onUse}
+              className="recent-tools-link d-block rounded text-start text-dark-emphasis text-uppercase text-truncate fw-extrabold"
+            />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -7,31 +7,31 @@ import { OPEN_TOOLS_IN_CHOICES } from "@/lib/storage";
 import type { OpenToolsIn, Surface } from "@/lib/types";
 import HeaderDropdown from "./HeaderDropdown";
 import {
-  BrightnessAutoOutlinedIcon,
-  DarkModeOutlinedIcon,
-  DeleteOutlinedIcon,
+  BrightnessAutoIcon,
+  DarkModeIcon,
+  DeleteIcon,
   type IconComponent,
+  LightModeIcon,
   OpenInNewIcon,
-  SettingsOutlinedIcon,
-  ViewSidebarOutlinedIcon,
-  WbSunnyOutlinedIcon,
-  WebAssetOutlinedIcon,
+  PopupIcon,
+  SettingsIcon,
+  SidebarIcon,
 } from "./icons";
 
 const THEMES = [
-  { value: "light", labelKey: "themeLight", Icon: WbSunnyOutlinedIcon },
-  { value: "dark", labelKey: "themeDark", Icon: DarkModeOutlinedIcon },
+  { value: "light", labelKey: "themeLight", Icon: LightModeIcon },
+  { value: "dark", labelKey: "themeDark", Icon: DarkModeIcon },
   {
     value: "system",
     labelKey: "themeSystem",
-    Icon: BrightnessAutoOutlinedIcon,
+    Icon: BrightnessAutoIcon,
   },
 ] as const;
 
 const OPEN_TOOLS_IN = {
   tab: { labelKey: "openToolsInTab", Icon: OpenInNewIcon },
-  popup: { labelKey: "openToolsInPopup", Icon: WebAssetOutlinedIcon },
-  sidebar: { labelKey: "openToolsInSidebar", Icon: ViewSidebarOutlinedIcon },
+  popup: { labelKey: "openToolsInPopup", Icon: PopupIcon },
+  sidebar: { labelKey: "openToolsInSidebar", Icon: SidebarIcon },
 } as const;
 
 interface Props {
@@ -67,10 +67,7 @@ export default function SettingsMenu({
   );
 
   return (
-    <HeaderDropdown
-      triggerContent={<SettingsOutlinedIcon />}
-      ariaLabel={t("settings")}
-    >
+    <HeaderDropdown icon={<SettingsIcon />} ariaLabel={t("settings")}>
       {(close) => (
         <>
           <SettingsGroup label={t("settingsTheme")}>
@@ -120,7 +117,7 @@ export default function SettingsMenu({
                     close();
                   }}
                 >
-                  <DeleteOutlinedIcon {...ITEM_ICON} />
+                  <DeleteIcon {...ITEM_ICON} />
                   {t("clearRecentTools")}
                 </button>
               </li>

@@ -7,15 +7,9 @@
     "message": "أدوات أساسية للعمل والحياة",
     "description": "Extension description shown in Chrome Web Store"
   },
-  "headerByline": {
-    "message": "من $SITE$",
-    "description": "Byline below the extension name in the popup header, crediting the website (rendered as a link)",
-    "placeholders": {
-      "site": {
-        "content": "$1",
-        "example": "rapidtoolset.com"
-      }
-    }
+  "tagline": {
+    "message": "أدوات أساسية للعمل والحياة اليومية",
+    "description": "The website's slogan, in small letters under its address in the popup's header, as wide as it: has to be about as long as the English text"
   },
   "settings": {
     "message": "الإعدادات",
@@ -97,13 +91,17 @@
     "message": "اكتب عبارة بحث للعثور على الأدوات عبر الإنترنت.",
     "description": "Placeholder message in the online tab before searching"
   },
-  "recentTools": {
-    "message": "المستخدمة مؤخرًا",
-    "description": "Heading above the tools last opened from the extension, in the online tab before searching. Shown in capitals"
+  "welcomeBackTitle": {
+    "message": "مرحبًا بعودتك!",
+    "description": "Heading of the box with the tools last opened from the extension, in the online tab before searching. Shown in capitals"
+  },
+  "welcomeBackText": {
+    "message": "تابع من حيث توقفت.",
+    "description": "Text below the \"Welcome back!\" heading, above the tools last opened from the extension"
   },
   "clearRecentTools": {
     "message": "مسح الأدوات المستخدمة مؤخرًا",
-    "description": "Item of the settings menu, emptying the \"Recently used\" list of tools"
+    "description": "Item of the settings menu, clearing the tools last opened from the extension (those in the \"Welcome back!\" box)"
   },
   "toolsFound": {
     "message": "عدد الأدوات التي عُثر عليها: $COUNT$",

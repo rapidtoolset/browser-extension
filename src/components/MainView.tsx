@@ -10,14 +10,14 @@ import { getSuggestToolUrl } from "@/lib/website";
 import EmptyState from "./EmptyState";
 import ErrorAlert from "./ErrorAlert";
 import {
-  BookmarkAddOutlinedIcon,
+  BookmarkAddIcon,
   BookmarkIcon,
   CloseIcon,
   CloudIcon,
   LanguageIcon,
+  SearchFilledIcon,
   SearchIcon,
   SearchOffIcon,
-  TravelExploreIcon,
 } from "./icons";
 import LoadingMessage from "./LoadingMessage";
 import RecentToolsView from "./RecentToolsView";
@@ -81,11 +81,10 @@ export default function MainView(props: Props) {
         ? openSidebar
         : undefined;
 
-  const renderTool = (tool: Tool, compact = false) => (
+  const renderTool = (tool: Tool) => (
     <ToolCard
       key={tool.alias}
       tool={tool}
-      compact={compact}
       bookmarked={bookmarks.isBookmarked(tool)}
       onToggleBookmark={bookmarks.toggle}
       onOpen={openTool}
@@ -129,7 +128,7 @@ export default function MainView(props: Props) {
 
       {tab !== "sync" && (
         <div className="search-bar rounded p-2 d-flex align-items-center border flex-shrink-0">
-          {/* Material icons leave space around their glyph, so the paddings here and on the
+          {/* The icons leave space around what they show, so the paddings here and on the
               clear button are smaller than the spinner's */}
           <div className="ps-1 d-flex">
             <SearchIcon className="text-muted" style={SEARCH_ICON_STYLE} />
@@ -188,11 +187,12 @@ export default function MainView(props: Props) {
           (recent.tools.length > 0 ? (
             <RecentToolsView
               tools={recent.tools}
-              renderTool={(tool) => renderTool(tool, true)}
+              onOpen={openTool}
+              onUse={recent.markUsed}
             />
           ) : (
             <EmptyState
-              icon={<TravelExploreIcon />}
+              icon={<SearchFilledIcon />}
               title={t("emptyOnlinePrompt")}
             />
           ))}
@@ -218,7 +218,7 @@ export default function MainView(props: Props) {
             </EmptyState>
           )}
 
-        {search.results.map((tool) => renderTool(tool))}
+        {search.results.map(renderTool)}
       </TabPanel>
 
       <TabPanel
@@ -233,7 +233,7 @@ export default function MainView(props: Props) {
           // Not after failing to load the account's bookmarks, of which there may be some
           !bookmarks.syncError && (
             <EmptyState
-              icon={<BookmarkAddOutlinedIcon />}
+              icon={<BookmarkAddIcon />}
               title={
                 trimmedQuery
                   ? t("emptyBookmarksNoMatch")
@@ -243,7 +243,7 @@ export default function MainView(props: Props) {
             />
           )
         ) : (
-          shownBookmarks.map((tool) => renderTool(tool))
+          shownBookmarks.map(renderTool)
         )}
       </TabPanel>
 

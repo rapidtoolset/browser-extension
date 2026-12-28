@@ -7,15 +7,13 @@ import ToolLink, { type ToolActions } from "./ToolLink";
 
 interface Props extends ToolActions {
   tool: Tool;
-  /** Leaves out the description */
-  compact?: boolean;
   bookmarked: boolean;
   onToggleBookmark: (tool: Tool) => void;
 }
 
 /** A tool in a list: its name, opening it, its description and its bookmark. */
 export default function ToolCard(props: Props) {
-  const { tool, compact, bookmarked, onToggleBookmark } = props;
+  const { tool, bookmarked, onToggleBookmark } = props;
   const { onOpen, onUse } = props;
   const [expanded, setExpanded] = useState(false);
   const [clamped, setClamped] = useState(false);
@@ -31,27 +29,25 @@ export default function ToolCard(props: Props) {
   }, [tool.description, checkClamp]);
 
   return (
-    <div
-      className={classNames(
-        "bg-body-tertiary rounded d-flex gap-2 flex-shrink-0",
-        compact ? "align-items-center px-3 py-2" : "align-items-start p-3",
-      )}
-    >
+    <div className="bg-body-tertiary rounded d-flex align-items-start gap-2 flex-shrink-0 p-3">
       <div className="min-w-0 flex-grow-1">
         {/* Balancing applies to the block around the (inline) link */}
-        <div className="text-balance">
-          <ToolLink tool={tool} onOpen={onOpen} onUse={onUse} />
+        <div className="text-balance" style={{ overflowWrap: "anywhere" }}>
+          <ToolLink
+            tool={tool}
+            onOpen={onOpen}
+            onUse={onUse}
+            className="link-reset text-dark-emphasis text-uppercase fw-extrabold"
+          />
         </div>
-        {!compact && (
-          <p
-            ref={descRef}
-            className={classNames("text-muted small text-balance mt-1 mb-0", {
-              "line-clamp-2": !expanded,
-            })}
-          >
-            {tool.description}
-          </p>
-        )}
+        <p
+          ref={descRef}
+          className={classNames("text-muted small text-balance mt-1 mb-0", {
+            "line-clamp-2": !expanded,
+          })}
+        >
+          {tool.description}
+        </p>
         {(clamped || expanded) && (
           // .btn-reset inherits its font, so the wrapper sets the size
           <div className="small mt-1">

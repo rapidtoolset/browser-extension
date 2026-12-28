@@ -7,16 +7,18 @@ import BookmarkButton from "./BookmarkButton";
 import ErrorAlert from "./ErrorAlert";
 import { ArrowBackIcon, OpenInNewIcon } from "./icons";
 import LoadingMessage from "./LoadingMessage";
+import MarqueeText from "./MarqueeText";
 import PopupCloseWarning from "./PopupCloseWarning";
 
 /**
  * Features a cross-origin iframe only gets when allowed, which RapidToolSet's
- * tools use: copy and paste buttons, camera and microphone, screen capture,
- * location, full screen and keeping the screen on.
+ * tools use: copy and paste buttons, the device's share sheet, camera and
+ * microphone, screen capture, location, full screen and keeping the screen on.
  */
 const EMBED_ALLOW = [
   "clipboard-read",
   "clipboard-write",
+  "web-share",
   "camera",
   "microphone",
   "display-capture",
@@ -54,29 +56,29 @@ export default function ToolView(props: Props) {
 
   return (
     <div className="d-flex flex-column flex-grow-1 min-h-0">
-      <div className="tool-bar d-flex align-items-center gap-1 px-2 py-1 border-bottom flex-shrink-0">
+      <div className="tool-bar d-flex align-items-center border-bottom flex-shrink-0">
         <button
           type="button"
-          className="btn-reset btn-bookmark p-2 rounded flex-shrink-0 d-inline-flex text-body-secondary"
+          className="header-button text-body-secondary"
           aria-label={t("back")}
           title={t("back")}
           onClick={onBack}
         >
           <ArrowBackIcon className="flip-rtl" />
         </button>
-        <h1 className="h6 mb-0 flex-grow-1 min-w-0 text-truncate text-dark-emphasis text-uppercase fw-extrabold">
-          {tool.name}
+        <h1 className="h6 mb-0 flex-grow-1 min-w-0 text-dark-emphasis text-uppercase fw-extrabold">
+          <MarqueeText text={tool.name} />
         </h1>
         <BookmarkButton
           bookmarked={bookmarked}
           onToggle={() => onToggleBookmark(tool)}
-          outlined
+          inToolBar
         />
         <a
           href={tool.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-reset btn-bookmark p-2 rounded flex-shrink-0 d-inline-flex text-body-tertiary"
+          className="header-button text-body-tertiary"
           aria-label={t("openInNewTab")}
           title={t("openInNewTab")}
         >

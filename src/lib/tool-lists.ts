@@ -44,8 +44,8 @@ export function restoreBookmark(
   return bookmark ? others.toSpliced(index, 0, bookmark) : others;
 }
 
-/** How many recently used tools are kept */
-export const MAX_RECENT_TOOLS = 8;
+/** How many recently used tools are kept: as many as the website's homepage shows */
+export const MAX_RECENT_TOOLS = 3;
 
 /** `recent`, latest first, once `tool` is used. */
 export function withRecentTool(recent: Tool[], tool: Tool): Tool[] {

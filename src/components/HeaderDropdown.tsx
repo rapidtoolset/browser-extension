@@ -5,12 +5,11 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { KeyboardArrowDownIcon } from "./icons";
 
 interface HeaderDropdownProps {
-  /** Content rendered inside the trigger button (before the chevron) */
-  triggerContent: ReactNode;
-  /** ARIA label for the trigger button and the menu */
+  /** The button's icon */
+  icon: ReactNode;
+  /** ARIA label for the button and the menu */
   ariaLabel: string;
   /**
    * Menu items (`menuitem` or `menuitemradio` elements, the selected ones with
@@ -23,12 +22,12 @@ interface HeaderDropdownProps {
 const MENU_ITEM_SELECTOR = '[role^="menuitem"]';
 
 /**
- * Header button opening a menu below it, styled like the website's
- * HeaderDropdown. Opening focuses the first selected item; arrow keys, Home
- * and End move between items; Escape closes the menu and refocuses the button.
+ * Header button opening a menu below it. Opening focuses the first selected
+ * item; arrow keys, Home and End move between items; Escape closes the menu
+ * and refocuses the button.
  */
 export default function HeaderDropdown({
-  triggerContent,
+  icon,
   ariaLabel,
   children,
 }: HeaderDropdownProps) {
@@ -106,15 +105,14 @@ export default function HeaderDropdown({
       <button
         ref={buttonRef}
         type="button"
-        className="header-button btn-reset btn-bookmark text-light-emphasis btn-highlight rounded d-inline-flex align-items-center justify-content-center gap-2"
-        style={{ padding: "0 12px" }}
+        data-bs-theme="dark"
+        className="header-button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={ariaLabel}
         aria-haspopup="menu"
         aria-expanded={isOpen}
       >
-        {triggerContent}
-        <KeyboardArrowDownIcon style={{ fontSize: "1rem", opacity: 0.5 }} />
+        {icon}
       </button>
 
       {isOpen && (
@@ -122,15 +120,7 @@ export default function HeaderDropdown({
           ref={menuRef}
           role="menu"
           aria-label={ariaLabel}
-          className="dropdown-menu show shadow-lg"
-          style={{
-            position: "absolute",
-            top: "calc(100% + 8px)",
-            // Aligned with the button's end edge, which is its left one in right-to-left layouts
-            insetInlineEnd: 0,
-            zIndex: 1050,
-            minWidth: "160px",
-          }}
+          className="header-menu dropdown-menu show shadow-lg"
           onKeyDown={handleMenuKeyDown}
         >
           {children(close)}

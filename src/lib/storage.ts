@@ -1,5 +1,5 @@
 import { type Browser, browser } from "wxt/browser";
-import { withBookmark, withoutRepeats } from "./tool-lists";
+import { MAX_RECENT_TOOLS, withBookmark, withoutRepeats } from "./tool-lists";
 import type { OpenToolsIn, SearchTab, Surface, Tool } from "./types";
 import { getToolUrl } from "./website";
 
@@ -146,8 +146,13 @@ export const storedLastSynced = storedValue(KEYS.lastSynced, (stored) =>
   typeof stored === "number" ? stored : null,
 );
 
-/** The tools last opened in the popup or the sidebar, latest first. They stay on this device */
-export const storedRecentTools = storedValue(KEYS.recentTools, parseTools);
+/**
+ * The tools last opened in the popup or the sidebar, latest first. They stay on
+ * this device. Up to 2.0.10, more of them were kept
+ */
+export const storedRecentTools = storedValue(KEYS.recentTools, (stored) =>
+  parseTools(stored).slice(0, MAX_RECENT_TOOLS),
+);
 
 /** "Don't show again" on the warning above tools opened in the popup */
 export const storedPopupWarningHidden = storedValue(

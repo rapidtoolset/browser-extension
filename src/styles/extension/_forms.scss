@@ -6,11 +6,10 @@
   background-color: var(--disabled-color) !important;
 }
 
-// Search field: tinted like the website's homepage search bar, which also sits
-// on the page background, and as high as the header's buttons
+// Search field: tinted, as it sits on the page background
 .search-bar {
   background-color: var(--bs-tertiary-bg);
-  height: var(--header-button-size);
+  height: 44px;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
 

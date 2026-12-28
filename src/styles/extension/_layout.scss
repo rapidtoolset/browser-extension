@@ -17,11 +17,45 @@
   }
 }
 
-// Tools by their names alone: two in a row in the popup, one in a narrow sidebar
-.tool-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: 1rem;
+// The box with the recently used tools, as on the website's homepage
+// (rapid-tool-set's src/components/recent-tools/recent-tools.module.css)
+.recent-tools {
+  width: min(480px, 100%);
+  padding: 1.5rem;
+  border: 1px dashed var(--bs-border-color);
+
+  // A sidebar as narrow as a phone, where the homepage leaves the names more room too
+  @media (max-width: 575.98px) {
+    padding-inline: 0.75rem;
+  }
+}
+
+// 34px, smaller in a narrow sidebar so the longest word of any language fits
+.recent-tools-title {
+  font-size: clamp(1.5rem, 7.7vw, 2.125rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+// 14px: its capitals are about as tall and wide as 16px text, so long names fit
+// on their one line, or most of them does
+.recent-tools-link {
+  height: 3rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  text-decoration: none;
+  background-color: var(--bs-body-bg);
+
+  &:hover {
+    background-color: var(--bs-secondary-bg);
+  }
+
+  // Centered by its capitals: by its line box it would be low in Windows' Segoe UI
+  @supports (text-box: trim-both cap alphabetic) {
+    padding-block: calc((3rem - 1cap) / 2);
+    text-box: trim-both cap alphabetic;
+  }
 }
 
 // EmptyState's icon, one size whatever the icon's own

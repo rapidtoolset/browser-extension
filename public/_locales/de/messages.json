@@ -7,15 +7,9 @@
     "message": "Wichtige Tools für Arbeit und Leben",
     "description": "Extension description shown in Chrome Web Store"
   },
-  "headerByline": {
-    "message": "von $SITE$",
-    "description": "Byline below the extension name in the popup header, crediting the website (rendered as a link)",
-    "placeholders": {
-      "site": {
-        "content": "$1",
-        "example": "rapidtoolset.com"
-      }
-    }
+  "tagline": {
+    "message": "Wichtige Tools für Arbeit und Leben",
+    "description": "The website's slogan, in small letters under its address in the popup's header, as wide as it: has to be about as long as the English text"
   },
   "settings": {
     "message": "Einstellungen",
@@ -97,13 +91,17 @@
     "message": "Geben Sie einen Suchbegriff ein, um online nach Tools zu suchen.",
     "description": "Placeholder message in the online tab before searching"
   },
-  "recentTools": {
-    "message": "Zuletzt verwendet",
-    "description": "Heading above the tools last opened from the extension, in the online tab before searching. Shown in capitals"
+  "welcomeBackTitle": {
+    "message": "Willkommen zurück!",
+    "description": "Heading of the box with the tools last opened from the extension, in the online tab before searching. Shown in capitals"
+  },
+  "welcomeBackText": {
+    "message": "Machen Sie dort weiter, wo Sie aufgehört haben.",
+    "description": "Text below the \"Welcome back!\" heading, above the tools last opened from the extension"
   },
   "clearRecentTools": {
-    "message": "„Zuletzt verwendet“ leeren",
-    "description": "Item of the settings menu, emptying the \"Recently used\" list of tools"
+    "message": "Zuletzt verwendete Tools löschen",
+    "description": "Item of the settings menu, clearing the tools last opened from the extension (those in the \"Welcome back!\" box)"
   },
   "toolsFound": {
     "message": "Gefundene Tools: $COUNT$",

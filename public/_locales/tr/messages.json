@@ -7,15 +7,9 @@
     "message": "İş ve yaşam için temel araçlar",
     "description": "Extension description shown in Chrome Web Store"
   },
-  "headerByline": {
-    "message": "$SITE$ tarafından",
-    "description": "Byline below the extension name in the popup header, crediting the website (rendered as a link)",
-    "placeholders": {
-      "site": {
-        "content": "$1",
-        "example": "rapidtoolset.com"
-      }
-    }
+  "tagline": {
+    "message": "İş ve yaşam için temel araçlar",
+    "description": "The website's slogan, in small letters under its address in the popup's header, as wide as it: has to be about as long as the English text"
   },
   "settings": {
     "message": "Ayarlar",
@@ -97,13 +91,17 @@
     "message": "Çevrimiçi araç aramak için bir sorgu yazın.",
     "description": "Placeholder message in the online tab before searching"
   },
-  "recentTools": {
-    "message": "Son kullanılanlar",
-    "description": "Heading above the tools last opened from the extension, in the online tab before searching. Shown in capitals"
+  "welcomeBackTitle": {
+    "message": "Tekrar hoş geldiniz!",
+    "description": "Heading of the box with the tools last opened from the extension, in the online tab before searching. Shown in capitals"
+  },
+  "welcomeBackText": {
+    "message": "Kaldığınız yerden devam edin.",
+    "description": "Text below the \"Welcome back!\" heading, above the tools last opened from the extension"
   },
   "clearRecentTools": {
     "message": "Son kullanılanları temizle",
-    "description": "Item of the settings menu, emptying the \"Recently used\" list of tools"
+    "description": "Item of the settings menu, clearing the tools last opened from the extension (those in the \"Welcome back!\" box)"
   },
   "toolsFound": {
     "message": "Bulunan araç sayısı: $COUNT$",

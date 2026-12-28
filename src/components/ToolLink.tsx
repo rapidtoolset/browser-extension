@@ -14,6 +14,7 @@ export interface ToolActions {
 
 interface Props extends ToolActions {
   tool: Tool;
+  className: string;
 }
 
 function hasModifierKey(event: MouseEvent): boolean {
@@ -25,12 +26,15 @@ function hasModifierKey(event: MouseEvent): boolean {
  * extension. The link stays a real one, so a middle click or a click with a
  * modifier key still does what it does on links (a new tab or window).
  */
-export default function ToolLink({ tool, onOpen, onUse }: Props) {
+export default function ToolLink(props: Props) {
+  const { tool, onOpen, onUse, className } = props;
+
   return (
     <a
       href={tool.url}
       target="_blank"
       rel="noopener noreferrer"
+      className={className}
       onClick={(event) => {
         onUse(tool);
         if (!onOpen || hasModifierKey(event)) return;
@@ -41,8 +45,6 @@ export default function ToolLink({ tool, onOpen, onUse }: Props) {
         // The middle button; the right one opens the link's menu
         if (event.button === 1) onUse(tool);
       }}
-      className="link-reset text-dark-emphasis text-uppercase fw-extrabold"
-      style={{ overflowWrap: "anywhere" }}
     >
       {tool.name}
     </a>

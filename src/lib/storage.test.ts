@@ -73,6 +73,16 @@ describe("what earlier versions stored", () => {
     expect(await storedBookmarks.get()).toEqual([{ ...QR, url: german.url }]);
   });
 
+  it("reads only as many recently used tools as it shows", async () => {
+    const recent = ["a", "b", "c", "d"].map((alias) => ({
+      ...QR,
+      alias,
+      url: `https://rapidtoolset.com/en/tool/${alias}`,
+    }));
+    await local.set({ tool_hub_recent_tools: recent });
+    expect(await storedRecentTools.get()).toEqual(recent.slice(0, 3));
+  });
+
   it("does without values it can't read", async () => {
     await local.set({
       tool_hub_bookmarks: [null, "x", {}, { url: "not a URL" }, QR],

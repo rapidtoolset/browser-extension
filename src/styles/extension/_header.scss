@@ -1,48 +1,271 @@
 // The popup's header, the extension's counterpart of the website's
-// .navbar.app-header (rapid-tool-set's src/styles/site/_header.scss), and the
-// bar above a tool opened in the popup
+// .navbar.app-header (rapid-tool-set's src/styles/site/_header.scss and
+// src/components/header/header.module.css), and the bar above a tool opened in
+// the popup
 
-// Solid. White in the light theme, edged by a hairline: a gray there reads as a
-// dull strip on the white popup. In the dark one, Bootstrap's tertiary
-// background (#2b3035).
+// The website's colors, dark in both themes: charcoal in the light one, and in
+// the dark one nearly black, darker than the popup below it
 .extension-header {
-  // Keeps the header's shadow above the content scrolling below it
-  position: relative;
-  z-index: 1;
+  // The box the buttons are on (.header-buttons), and a step stronger, the color of
+  // the one under the pointer
+  --button-size: 44px;
+  --header-shape: #40474e;
+  --header-button: #4f565e;
+
   flex-shrink: 0;
   height: var(--header-height);
-  background-color: var(--bs-body-bg);
+  background-color: #2b3035;
 }
 
 [data-bs-theme="dark"] .extension-header {
-  background-color: var(--bs-tertiary-bg);
+  --header-shape: #2c3137;
+  --header-button: #3c4248;
+
+  background-color: #121417;
 }
 
-// Bootstrap's .shadow is a wide gray blur under the light header; a hairline
-// edge with a faint shadow instead
-[data-bs-theme="light"] .extension-header.shadow {
-  box-shadow:
-    0 1px 0 var(--bs-border-color),
-    0 0.25rem 0.75rem rgba(0, 0, 0, 0.04) !important;
+// The logo: the bolt beside the website's address in heavy capitals, over its
+// slogan
+.extension-logo {
+  gap: 0.875rem;
+  font-size: 1.25rem;
+  line-height: 1;
 }
 
-.extension-header-name {
+// Centered by its letters, from the top of the capitals to the foot of the
+// slogan: by its line boxes it would be low in fonts like Windows' Segoe UI
+.extension-logo-text {
+  min-width: 0;
+  text-box: trim-both cap alphabetic;
+}
+
+.extension-logo-name,
+.extension-logo-tagline {
+  display: block;
+  overflow-x: clip;
+  text-overflow: ellipsis;
+}
+
+.extension-logo-name {
   font-weight: 900;
-  line-height: 1;
-  text-transform: uppercase;
 }
 
+// Exactly as wide as the name in every language and font: its letters grow until
+// they fill the line. A translation has to be about as long as the English text,
+// or its letters come out much smaller.
+.extension-logo-tagline {
+  margin-top: 1px;
+  color: var(--bs-secondary-color);
+  font-size: 0.5rem;
+  text-fit: grow;
+}
+
+// Firefox and older Chromes don't have text-fit. There the spaces between the
+// words grow instead, at a size where the slogan isn't wider than the name in the
+// fonts of Windows, macOS or Linux. The shorter slogans can be larger.
+@supports not (text-fit: grow) {
+  .extension-logo-tagline {
+    font-size: 0.775rem;
+    text-align-last: justify;
+
+    &:lang(ar, es, fi, fr, ja, pl) {
+      font-size: 0.83rem;
+    }
+
+    &:lang(el, en, it, tr) {
+      font-size: 0.9rem;
+    }
+  }
+}
+
+// The header's buttons share a box with the website's round corners. It's 8px from
+// the header's top and bottom, and ends where the tabs and the search under it do
+.header-buttons {
+  align-self: center;
+  margin-inline: 0.25rem 1rem;
+  border-radius: var(--bs-border-radius);
+  background-color: var(--header-shape);
+}
+
+// A button in the header, or in the bar below it: an icon on a square as tall as
+// its box or that bar
 .header-button {
-  height: var(--header-button-size);
-  line-height: 1;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: 0;
+  color: var(--bs-dark-text-emphasis);
+  background: none;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    background-color: var(--header-button);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus-border);
+    outline-offset: -2px;
+  }
+}
+
+// The box's corners belong to the buttons at its ends, too: they show in the
+// background under the pointer and in the outline of the focused button
+.header-buttons > .header-button:first-child,
+.header-buttons > :first-child .header-button {
+  border-start-start-radius: var(--bs-border-radius);
+  border-end-start-radius: var(--bs-border-radius);
+}
+
+.header-buttons > .header-button:last-child,
+.header-buttons > :last-child .header-button {
+  border-start-end-radius: var(--bs-border-radius);
+  border-end-end-radius: var(--bs-border-radius);
+}
+
+// A thin line between the header's buttons, which makes way for the background of
+// the one under the pointer or with an open menu
+.header-buttons > * + *::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-block: 8px;
+  inset-inline-start: 0;
+  border-inline-start: 1px solid rgba(222, 226, 230, 0.13);
+  pointer-events: none;
+}
+
+.header-buttons > :hover + *::before,
+.header-buttons > * + :hover::before,
+.header-buttons > * + :has([aria-expanded="true"])::before {
+  opacity: 0;
+}
+
+// A button's menu opens as far under it as the website's do
+.header-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
 }
 
 // Bar above a tool opened in the popup: a neutral gray (the text color over the
 // background), a shade apart from both the header above and the tool below
 .tool-bar {
-  background-color: color-mix(
+  --button-size: 48px;
+  --header-button: var(--bs-gray-300);
+  --tool-bar-bg: color-mix(
     in srgb,
     var(--bs-emphasis-color) 8%,
     var(--bs-body-bg)
   );
+
+  background-color: var(--tool-bar-bg);
+}
+
+[data-bs-theme="dark"] .tool-bar {
+  --header-button: var(--bs-gray-700);
+}
+
+// The open tool's name while it's too long for the bar (MarqueeText): it rests on
+// its beginning, then moves through the bar with a copy following after a gap. The
+// copy ends up where the name was, so starting over doesn't show.
+.marquee-text-copy {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-text {
+    --marquee-text-gap: 3rem;
+    --marquee-text-fade: 1.25rem;
+    // Where the text starts, and which way it moves
+    --marquee-text-start: left;
+    --marquee-text-direction: -1;
+
+    position: relative;
+    // The letters fade out before the buttons at the end…
+    mask-image: linear-gradient(
+      to var(--marquee-text-start),
+      transparent,
+      #000 var(--marquee-text-fade)
+    );
+
+    // …and at the start, under the bar's color, but not while the text rests there
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: var(--marquee-text-fade);
+      background-color: var(--tool-bar-bg);
+      mask-image: linear-gradient(
+        to var(--marquee-text-start),
+        transparent,
+        #000
+      );
+      animation-name: marquee-text-fade;
+    }
+
+    .marquee-text-track {
+      display: flex;
+      gap: var(--marquee-text-gap);
+      width: max-content;
+      animation-name: marquee-text;
+    }
+
+    // 40 pixels of the text a second, in the 85% of the time that it moves
+    &::before,
+    .marquee-text-track {
+      animation-duration: calc(var(--marquee-text-width) * 1s / 40 / 0.85);
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    // Holds still under the pointer
+    &:hover::before,
+    &:hover .marquee-text-track {
+      animation-play-state: paused;
+    }
+  }
+
+  [dir="rtl"] .marquee-text {
+    --marquee-text-start: right;
+    --marquee-text-direction: 1;
+  }
+
+  .marquee-text-copy {
+    display: block;
+    user-select: none;
+  }
+}
+
+@keyframes marquee-text {
+  from,
+  15% {
+    transform: none;
+  }
+
+  // By the text and the gap: half the track, which is two texts and one gap, and
+  // half a gap
+  to {
+    transform: translateX(
+      calc(var(--marquee-text-direction) * (50% + var(--marquee-text-gap) / 2))
+    );
+  }
+}
+
+@keyframes marquee-text-fade {
+  from,
+  15%,
+  to {
+    opacity: 0;
+  }
+
+  18%,
+  95% {
+    opacity: 1;
+  }
 }

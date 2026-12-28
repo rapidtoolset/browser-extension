@@ -3,7 +3,7 @@ import type { Bookmarks } from "@/hooks/useBookmarks";
 import { getDateFnsLocale, t } from "@/lib/i18n";
 import EmptyState from "./EmptyState";
 import ErrorAlert from "./ErrorAlert";
-import { CloudOutlinedIcon, LinkIcon, LinkOffIcon, SyncIcon } from "./icons";
+import { CloudIcon, LinkIcon, LinkOffIcon, SyncIcon } from "./icons";
 
 /** Icons in buttons at 1.25em, as the website sizes icons in text */
 const BUTTON_ICON_STYLE = { fontSize: "1.25em" };
@@ -15,7 +15,7 @@ export default function SyncView({ account }: { account: Bookmarks }) {
 
   if (!connected) {
     return (
-      <EmptyState icon={<CloudOutlinedIcon />} title={t("syncEmptyTitle")}>
+      <EmptyState icon={<CloudIcon />} title={t("syncEmptyTitle")}>
         <button
           type="button"
           className="btn btn-primary d-inline-flex align-items-center gap-2 mt-2"
